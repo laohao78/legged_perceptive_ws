@@ -1,0 +1,4 @@
+legged_control/legged_common
+/root/gpufree-data/catkin_ws/devel/.private/legged_common/lib/pkgconfig/legged_common.pc /root/gpufree-data/catkin_ws/devel/lib/pkgconfig/legged_common.pc
+/root/gpufree-data/catkin_ws/devel/.private/legged_common/share/legged_common/cmake/legged_commonConfig.cmake /root/gpufree-data/catkin_ws/devel/share/legged_common/cmake/legged_commonConfig.cmake
+/root/gpufree-data/catkin_ws/devel/.private/legged_common/share/legged_common/cmake/legged_commonConfig-version.cmake /root/gpufree-data/catkin_ws/devel/share/legged_common/cmake/legged_commonConfig-version.cmake

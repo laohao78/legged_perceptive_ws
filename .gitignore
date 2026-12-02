@@ -1,0 +1,18 @@
+# catkin build artifacts
+build/
+devel/
+install/
+
+# runtime logs
+logs/
+
+# build-only source dependencies (hpp-fcl / pinocchio / CGAL / elevation_mapping_cupy)
+deps/
+
+# backup of pre-consolidation build dirs
+build_preconsolidate/
+
+# python
+__pycache__/
+*.pyc
+*.log

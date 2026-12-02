@@ -1,0 +1,5 @@
+ocs2/ocs2_pinocchio/ocs2_pinocchio_interface
+/root/gpufree-data/catkin_ws/devel/.private/ocs2_pinocchio_interface/lib/libocs2_pinocchio_interface.so /root/gpufree-data/catkin_ws/devel/lib/libocs2_pinocchio_interface.so
+/root/gpufree-data/catkin_ws/devel/.private/ocs2_pinocchio_interface/lib/pkgconfig/ocs2_pinocchio_interface.pc /root/gpufree-data/catkin_ws/devel/lib/pkgconfig/ocs2_pinocchio_interface.pc
+/root/gpufree-data/catkin_ws/devel/.private/ocs2_pinocchio_interface/share/ocs2_pinocchio_interface/cmake/ocs2_pinocchio_interfaceConfig.cmake /root/gpufree-data/catkin_ws/devel/share/ocs2_pinocchio_interface/cmake/ocs2_pinocchio_interfaceConfig.cmake
+/root/gpufree-data/catkin_ws/devel/.private/ocs2_pinocchio_interface/share/ocs2_pinocchio_interface/cmake/ocs2_pinocchio_interfaceConfig-version.cmake /root/gpufree-data/catkin_ws/devel/share/ocs2_pinocchio_interface/cmake/ocs2_pinocchio_interfaceConfig-version.cmake

@@ -1,0 +1,164 @@
+#!/usr/bin/env bash
+# Launch Gazebo (plum-blossom stones) + elevation-map test source +
+# perceptive MPC/WBC controller + robot_state_publisher + RViz.
+#
+# Usage:
+#   ./run_demo.sh                 # start everything, Ctrl+C stops all
+#   AUTO_WALK=1 ./run_demo.sh     # also walk across the pillars
+#   FORCE=1 ./run_demo.sh         # stop an old ROS stack first
+#
+set -euo pipefail
+
+HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+WS="${WS:-$(readlink -f "$HERE/workspace" 2>/dev/null || true)}"
+[ -n "$WS" ] || WS=/root/gpufree-data/catkin_ws
+ROBOT_TYPE="${ROBOT_TYPE:-a1}"
+DISPLAY="${DISPLAY:-:20}"
+LOG_DIR="${LOG_DIR:-$HERE/logs}"
+mkdir -p "$LOG_DIR"
+
+[ -f /opt/ros/noetic/setup.bash ] || { echo "[demo] ROS Noetic not found"; exit 1; }
+[ -f "$WS/devel/setup.bash" ] || { echo "[demo] workspace not built: $WS/devel/setup.bash"; exit 1; }
+
+set +u
+source /opt/ros/noetic/setup.bash
+source "$WS/devel/setup.bash"
+set -u
+export ROBOT_TYPE
+
+if rosnode list >/dev/null 2>&1; then
+  if [ "${FORCE:-0}" = 1 ]; then
+    "$HERE/stop_demo.sh" || true
+    sleep 2
+  else
+    echo "[demo] a ROS master is already running."
+    echo "[demo] run ./stop_demo.sh, or use FORCE=1 $0"
+    exit 1
+  fi
+fi
+
+PIDS=()
+cleanup() {
+  trap - EXIT INT TERM
+  echo
+  echo "[demo] stopping..."
+  for pid in "${PIDS[@]:-}"; do kill "$pid" 2>/dev/null || true; done
+  rm -f "$LOG_DIR/gait.fifo" 2>/dev/null || true
+  "$HERE/stop_demo.sh" || true
+}
+trap cleanup EXIT INT TERM
+
+echo "[demo] launching Gazebo world: $HERE/assets/plum.world"
+roslaunch "$HERE/assets/plum.launch" world_file:="$HERE/assets/plum.world" > "$LOG_DIR/gazebo.log" 2>&1 &
+PIDS+=($!)
+
+echo "[demo] waiting for robot + pillars"
+ready=0
+for _ in $(seq 1 60); do
+  if timeout 3 rostopic echo -n1 /gazebo/model_states 2>/dev/null | grep -q "plum_4"; then
+    ready=1
+    break
+  fi
+  sleep 1
+done
+if [ "$ready" != 1 ]; then
+  echo "[demo] Gazebo did not come up; see $LOG_DIR/gazebo.log"
+  exit 1
+fi
+
+echo "[demo] starting map publisher, TF relay, controller stack"
+rosrun legged_perceptive_controllers grid_map_publisher > "$LOG_DIR/map.log" 2>&1 &
+PIDS+=($!)
+python3 "$HERE/assets/odom_base_tf.py" > "$LOG_DIR/tf.log" 2>&1 &
+PIDS+=($!)
+roslaunch legged_perceptive_controllers load_controller.launch > "$LOG_DIR/controller.log" 2>&1 &
+PIDS+=($!)
+
+# load_controller.launch starts an interactive gait node that spins on EOF.
+# Wait for /gaitCommandFile, stop that node, then feed "trot" through a FIFO to
+# a C++ gait node. (The controller's GaitReceiver uses a UDP transport hint;
+# a rospy `rostopic pub` does not reach it.)
+for _ in $(seq 1 30); do
+  [ -n "$(rosparam get /gaitCommandFile 2>/dev/null || true)" ] && break
+  sleep 1
+done
+for _ in $(seq 1 10); do
+  rosnode kill /legged_robot_gait_command >/dev/null 2>&1 || true
+  sleep 0.3
+done
+
+echo "[demo] selecting trot gait"
+GAIT_FIFO="$LOG_DIR/gait.fifo"
+rm -f "$GAIT_FIFO"
+mkfifo "$GAIT_FIFO"
+sleep 100000 > "$GAIT_FIFO" &
+PIDS+=($!)
+rosrun ocs2_legged_robot_ros legged_robot_gait_command < "$GAIT_FIFO" > "$LOG_DIR/gait.log" 2>&1 &
+PIDS+=($!)
+printf 'trot\n' > "$GAIT_FIFO" &
+
+echo "[demo] waiting for perceptive_controller"
+loaded=0
+for _ in $(seq 1 90); do
+  out=$(timeout 8 rosservice call /controller_manager/list_controllers 2>/dev/null || true)
+  if echo "$out" | grep -q perceptive_controller; then
+    loaded=1
+    break
+  fi
+  sleep 1
+done
+if [ "$loaded" != 1 ]; then
+  echo "[demo] controller did not load; see $LOG_DIR/controller.log"
+  exit 1
+fi
+
+echo "[demo] starting joint_state_controller"
+rosparam set /controllers/joint_state_controller/type joint_state_controller/JointStateController
+rosparam set /controllers/joint_state_controller/publish_rate 100
+rosrun controller_manager controller_manager load controllers/joint_state_controller >/dev/null 2>&1 || true
+rosrun controller_manager controller_manager start controllers/joint_state_controller >/dev/null 2>&1 || true
+
+echo "[demo] starting perceptive_controller"
+rosservice call /controller_manager/switch_controller "{start_controllers: ['controllers/perceptive_controller'], stop_controllers: [], strictness: 0, start_asap: false, timeout: 0.0}" >/dev/null 2>&1 || true
+
+# RViz needs package:// (or file://) mesh paths. The upstream xacro emits
+# absolute paths; build.sh fixes it, but fall back to file:// here as well.
+WS="$WS" python3 - <<'PY'
+import os, rospy
+rospy.init_node('demo_robot_description', anonymous=True)
+desc = rospy.get_param('/legged_robot_description')
+prefix = os.path.join(os.environ['WS'], 'src/legged_control/legged_examples/legged_unitree/legged_unitree_description')
+desc = desc.replace(prefix, 'file://' + prefix)
+rospy.set_param('/robot_description', desc)
+PY
+
+echo "[demo] starting robot_state_publisher + RViz"
+rosrun robot_state_publisher robot_state_publisher > "$LOG_DIR/rsp.log" 2>&1 &
+PIDS+=($!)
+DISPLAY="$DISPLAY" rviz -d "$HERE/assets/rviz_perc.rviz" > "$LOG_DIR/rviz.log" 2>&1 &
+PIDS+=($!)
+
+# Interactive steering sliders (publishes geometry_msgs/Twist on /cmd_vel).
+# It publishes continuously, so skip it for AUTO_WALK to avoid fighting it.
+if [ "${ENABLE_RQT_STEERING:-1}" = 1 ] && [ "${AUTO_WALK:-0}" != 1 ]; then
+  if [ -x /opt/ros/noetic/lib/rqt_robot_steering/rqt_robot_steering ]; then
+    echo "[demo] starting rqt_robot_steering (topic /cmd_vel)"
+    DISPLAY="$DISPLAY" rosrun rqt_robot_steering rqt_robot_steering > "$LOG_DIR/rqt_steering.log" 2>&1 &
+    PIDS+=($!)
+  else
+    echo "[demo] rqt_robot_steering not installed; skipping"
+  fi
+fi
+
+sleep 3
+echo "[demo] active controllers:"
+rosservice call /controller_manager/list_controllers 2>/dev/null | grep -E "name:|state:" | head -8 || true
+
+if [ "${AUTO_WALK:-0}" = 1 ]; then
+  echo "[demo] AUTO_WALK=1: walking across pillars"
+  sleep 2
+  "$HERE/walk_plum.sh"
+fi
+
+echo "[demo] running. Ctrl+C to stop. Logs: $LOG_DIR"
+wait

@@ -1,0 +1,45 @@
+<?xml version="1.0" ?>
+
+<sdf version="1.5">
+    <world name="default">
+        <physics type="ode">
+            <type>world</type>
+            <max_step_size>0.001</max_step_size>
+            <real_time_update_rate>1000</real_time_update_rate>
+            <iters>500</iters>
+        </physics>
+        <include>
+            <uri>model://sun</uri>
+        </include>
+        <include>
+            <uri>model://ground_plane</uri>
+        </include>
+
+        <!-- Plum-blossom stones, matching MapPublisher: 0.32x0.32x0.10 m -->
+        <model name="plum_0"><static>true</static><pose>0.55 0.00 0.05 0 0 0</pose><link name="link">
+            <collision name="c"><geometry><box><size>0.32 0.32 0.10</size></box></geometry></collision>
+            <visual name="v"><geometry><box><size>0.32 0.32 0.10</size></box></geometry>
+                <material><script><name>Gazebo/Grey</name><uri>file://media/materials/scripts/gazebo.material</uri></script></material></visual>
+        </link></model>
+        <model name="plum_1"><static>true</static><pose>0.97 0.12 0.05 0 0 0</pose><link name="link">
+            <collision name="c"><geometry><box><size>0.32 0.32 0.10</size></box></geometry></collision>
+            <visual name="v"><geometry><box><size>0.32 0.32 0.10</size></box></geometry>
+                <material><script><name>Gazebo/Grey</name><uri>file://media/materials/scripts/gazebo.material</uri></script></material></visual>
+        </link></model>
+        <model name="plum_2"><static>true</static><pose>1.39 -0.12 0.05 0 0 0</pose><link name="link">
+            <collision name="c"><geometry><box><size>0.32 0.32 0.10</size></box></geometry></collision>
+            <visual name="v"><geometry><box><size>0.32 0.32 0.10</size></box></geometry>
+                <material><script><name>Gazebo/Grey</name><uri>file://media/materials/scripts/gazebo.material</uri></script></material></visual>
+        </link></model>
+        <model name="plum_3"><static>true</static><pose>1.81 0.12 0.05 0 0 0</pose><link name="link">
+            <collision name="c"><geometry><box><size>0.32 0.32 0.10</size></box></geometry></collision>
+            <visual name="v"><geometry><box><size>0.32 0.32 0.10</size></box></geometry>
+                <material><script><name>Gazebo/Grey</name><uri>file://media/materials/scripts/gazebo.material</uri></script></material></visual>
+        </link></model>
+        <model name="plum_4"><static>true</static><pose>2.23 -0.12 0.05 0 0 0</pose><link name="link">
+            <collision name="c"><geometry><box><size>0.32 0.32 0.10</size></box></geometry></collision>
+            <visual name="v"><geometry><box><size>0.32 0.32 0.10</size></box></geometry>
+                <material><script><name>Gazebo/Grey</name><uri>file://media/materials/scripts/gazebo.material</uri></script></material></visual>
+        </link></model>
+    </world>
+</sdf>

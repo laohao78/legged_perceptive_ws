@@ -1,0 +1,5 @@
+ocs2/ocs2_pinocchio/ocs2_sphere_approximation
+/root/gpufree-data/catkin_ws/devel/.private/ocs2_sphere_approximation/lib/libocs2_sphere_approximation.so /root/gpufree-data/catkin_ws/devel/lib/libocs2_sphere_approximation.so
+/root/gpufree-data/catkin_ws/devel/.private/ocs2_sphere_approximation/lib/pkgconfig/ocs2_sphere_approximation.pc /root/gpufree-data/catkin_ws/devel/lib/pkgconfig/ocs2_sphere_approximation.pc
+/root/gpufree-data/catkin_ws/devel/.private/ocs2_sphere_approximation/share/ocs2_sphere_approximation/cmake/ocs2_sphere_approximationConfig.cmake /root/gpufree-data/catkin_ws/devel/share/ocs2_sphere_approximation/cmake/ocs2_sphere_approximationConfig.cmake
+/root/gpufree-data/catkin_ws/devel/.private/ocs2_sphere_approximation/share/ocs2_sphere_approximation/cmake/ocs2_sphere_approximationConfig-version.cmake /root/gpufree-data/catkin_ws/devel/share/ocs2_sphere_approximation/cmake/ocs2_sphere_approximationConfig-version.cmake

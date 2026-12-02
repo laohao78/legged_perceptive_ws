@@ -1,0 +1,6 @@
+legged_perceptive/legged_perceptive_controllers
+/root/gpufree-data/catkin_ws/devel/.private/legged_perceptive_controllers/lib/liblegged_perceptive_controllers.so /root/gpufree-data/catkin_ws/devel/lib/liblegged_perceptive_controllers.so
+/root/gpufree-data/catkin_ws/devel/.private/legged_perceptive_controllers/lib/pkgconfig/legged_perceptive_controllers.pc /root/gpufree-data/catkin_ws/devel/lib/pkgconfig/legged_perceptive_controllers.pc
+/root/gpufree-data/catkin_ws/devel/.private/legged_perceptive_controllers/lib/legged_perceptive_controllers/grid_map_publisher /root/gpufree-data/catkin_ws/devel/lib/legged_perceptive_controllers/grid_map_publisher
+/root/gpufree-data/catkin_ws/devel/.private/legged_perceptive_controllers/share/legged_perceptive_controllers/cmake/legged_perceptive_controllersConfig.cmake /root/gpufree-data/catkin_ws/devel/share/legged_perceptive_controllers/cmake/legged_perceptive_controllersConfig.cmake
+/root/gpufree-data/catkin_ws/devel/.private/legged_perceptive_controllers/share/legged_perceptive_controllers/cmake/legged_perceptive_controllersConfig-version.cmake /root/gpufree-data/catkin_ws/devel/share/legged_perceptive_controllers/cmake/legged_perceptive_controllersConfig-version.cmake

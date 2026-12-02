@@ -1,6 +1,0 @@
-ocs2/ocs2_mpc
-/root/gpufree-data/catkin_ws/devel/.private/ocs2_mpc/lib/libocs2_mpc.so /root/gpufree-data/catkin_ws/devel/lib/libocs2_mpc.so
-/root/gpufree-data/catkin_ws/devel/.private/ocs2_mpc/lib/pkgconfig/ocs2_mpc.pc /root/gpufree-data/catkin_ws/devel/lib/pkgconfig/ocs2_mpc.pc
-/root/gpufree-data/catkin_ws/devel/.private/ocs2_mpc/lib/ocs2_mpc/ocs2_mpc_lintTarget /root/gpufree-data/catkin_ws/devel/lib/ocs2_mpc/ocs2_mpc_lintTarget
-/root/gpufree-data/catkin_ws/devel/.private/ocs2_mpc/share/ocs2_mpc/cmake/ocs2_mpcConfig-version.cmake /root/gpufree-data/catkin_ws/devel/share/ocs2_mpc/cmake/ocs2_mpcConfig-version.cmake
-/root/gpufree-data/catkin_ws/devel/.private/ocs2_mpc/share/ocs2_mpc/cmake/ocs2_mpcConfig.cmake /root/gpufree-data/catkin_ws/devel/share/ocs2_mpc/cmake/ocs2_mpcConfig.cmake

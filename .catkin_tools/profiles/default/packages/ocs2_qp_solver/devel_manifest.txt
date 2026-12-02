@@ -1,5 +1,0 @@
-ocs2/ocs2_test_tools/ocs2_qp_solver
-/root/gpufree-data/catkin_ws/devel/.private/ocs2_qp_solver/lib/libocs2_qp_solver.so /root/gpufree-data/catkin_ws/devel/lib/libocs2_qp_solver.so
-/root/gpufree-data/catkin_ws/devel/.private/ocs2_qp_solver/lib/pkgconfig/ocs2_qp_solver.pc /root/gpufree-data/catkin_ws/devel/lib/pkgconfig/ocs2_qp_solver.pc
-/root/gpufree-data/catkin_ws/devel/.private/ocs2_qp_solver/share/ocs2_qp_solver/cmake/ocs2_qp_solverConfig.cmake /root/gpufree-data/catkin_ws/devel/share/ocs2_qp_solver/cmake/ocs2_qp_solverConfig.cmake
-/root/gpufree-data/catkin_ws/devel/.private/ocs2_qp_solver/share/ocs2_qp_solver/cmake/ocs2_qp_solverConfig-version.cmake /root/gpufree-data/catkin_ws/devel/share/ocs2_qp_solver/cmake/ocs2_qp_solverConfig-version.cmake

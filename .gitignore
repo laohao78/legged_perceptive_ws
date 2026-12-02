@@ -1,3 +1,6 @@
+# generated workspace contents (created by build.sh from sources.repos)
+src/
+
 # catkin build artifacts
 build/
 devel/

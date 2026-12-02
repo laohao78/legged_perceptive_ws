@@ -1,6 +1,0 @@
-ocs2/ocs2_core
-/root/gpufree-data/catkin_ws/devel/.private/ocs2_core/lib/libocs2_core.so /root/gpufree-data/catkin_ws/devel/lib/libocs2_core.so
-/root/gpufree-data/catkin_ws/devel/.private/ocs2_core/lib/ocs2_core/ocs2_core_lintTarget /root/gpufree-data/catkin_ws/devel/lib/ocs2_core/ocs2_core_lintTarget
-/root/gpufree-data/catkin_ws/devel/.private/ocs2_core/lib/pkgconfig/ocs2_core.pc /root/gpufree-data/catkin_ws/devel/lib/pkgconfig/ocs2_core.pc
-/root/gpufree-data/catkin_ws/devel/.private/ocs2_core/share/ocs2_core/cmake/ocs2_coreConfig-version.cmake /root/gpufree-data/catkin_ws/devel/share/ocs2_core/cmake/ocs2_coreConfig-version.cmake
-/root/gpufree-data/catkin_ws/devel/.private/ocs2_core/share/ocs2_core/cmake/ocs2_coreConfig.cmake /root/gpufree-data/catkin_ws/devel/share/ocs2_core/cmake/ocs2_coreConfig.cmake

@@ -22,6 +22,21 @@ CGAL_URL="https://gh-proxy.org/https://github.com/CGAL/cgal/archive/refs/tags/v5
 log() { echo "[build] $*"; }
 mkdir -p "$SRC" "$DEPS"
 
+# Clone a repo pinned to an exact commit (shallow fetch of that SHA).
+clone_pin() {  # name url sha dest
+  local name=$1 url=$2 sha=$3 dest=$4
+  if [ -d "$dest/.git" ]; then
+    log "$name present ($(git -C "$dest" rev-parse --short HEAD))"
+    return
+  fi
+  log "cloning $name @ ${sha:0:10}"
+  mkdir -p "$dest"
+  git -C "$dest" init -q
+  git -C "$dest" remote add origin "$url"
+  git -C "$dest" fetch -q --depth 1 origin "$sha"
+  git -C "$dest" checkout -q FETCH_HEAD
+}
+
 [ -f /opt/ros/noetic/setup.bash ] || {
   echo "[build] ROS Noetic is required (Ubuntu 20.04): /opt/ros/noetic/setup.bash not found"
   exit 1
@@ -56,9 +71,9 @@ fi
 # ------------------------------------------------- hpp-fcl + pinocchio forks
 if ! pkg-config --exists hpp-fcl; then
   log "building hpp-fcl 1.6.0"
-  cd "$DEPS"
-  [ -d hpp-fcl/.git ] || git clone --depth 1 https://github.com/leggedrobotics/hpp-fcl.git hpp-fcl
-  cd hpp-fcl
+  clone_pin hpp-fcl https://github.com/leggedrobotics/hpp-fcl.git \
+    8be41cba990eaef717bd4d2b4a7bb05c8ae66ccd "$DEPS/hpp-fcl"
+  cd "$DEPS/hpp-fcl"
   git submodule update --init --recursive --depth 1
   cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr/local \
         -DBUILD_PYTHON_INTERFACE=OFF -DBUILD_TESTING=OFF
@@ -71,9 +86,9 @@ fi
 
 if ! pkg-config --exists pinocchio; then
   log "building pinocchio 2.5.1"
-  cd "$DEPS"
-  [ -d pinocchio/.git ] || git clone --depth 1 https://github.com/leggedrobotics/pinocchio.git pinocchio
-  cd pinocchio
+  clone_pin pinocchio https://github.com/leggedrobotics/pinocchio.git \
+    b86197e04265892c32966736000a01ee4862a060 "$DEPS/pinocchio"
+  cd "$DEPS/pinocchio"
   git submodule update --init --recursive --depth 1
   cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr/local \
         -DBUILD_PYTHON_INTERFACE=OFF -DBUILD_TESTING=OFF \
@@ -87,19 +102,6 @@ else
 fi
 
 # ------------------------------------------------------------------- clones
-clone_pin() {  # name url sha dest
-  local name=$1 url=$2 sha=$3 dest=$4
-  if [ -d "$dest/.git" ]; then
-    log "$name present ($(git -C "$dest" rev-parse --short HEAD))"
-    return
-  fi
-  log "cloning $name @ ${sha:0:10}"
-  mkdir -p "$dest"
-  git -C "$dest" init -q
-  git -C "$dest" remote add origin "$url"
-  git -C "$dest" fetch -q --depth 1 origin "$sha"
-  git -C "$dest" checkout -q FETCH_HEAD
-}
 
 clone_pin legged_control https://github.com/qiayuanl/legged_control.git \
   848597c7192c3c00ecef126ff535d00eecb179b2 "$SRC/legged_control"
@@ -126,14 +128,10 @@ clone_pin message_logger https://github.com/ANYbotics/message_logger.git \
 clone_pin realsense_gazebo_plugin https://github.com/pal-robotics/realsense_gazebo_plugin.git \
   49ab134fa517280bb8393e715173dc631ccc2557 "$SRC/realsense_gazebo_plugin"
 
-if [ ! -e "$SRC/cmake_clang_tools" ]; then
-  log "cloning cmake_clang_tools"
-  git clone --depth 1 https://github.com/leggedrobotics/cmake_clang_tools.git "$SRC/cmake_clang_tools"
-fi
-if [ ! -e "$SRC/legged_perceptive" ]; then
-  log "cloning legged_perceptive"
-  git clone --depth 1 https://github.com/qiayuanl/legged_perceptive.git "$SRC/legged_perceptive"
-fi
+clone_pin cmake_clang_tools https://github.com/leggedrobotics/cmake_clang_tools.git \
+  ba3bab0ec46a2da79c97e3613fc166c99f9c4ed1 "$SRC/cmake_clang_tools"
+clone_pin legged_perceptive https://github.com/qiayuanl/legged_perceptive.git \
+  0d42e40837add58293c7797fc8acd6c88a016604 "$SRC/legged_perceptive"
 
 if [ -d "$SRC/elevation_mapping_cupy" ]; then
   log "WARNING: $SRC/elevation_mapping_cupy exists and duplicates plane_segmentation packages."
@@ -144,7 +142,7 @@ fi
 EMC="$DEPS/elevation_mapping_cupy/plane_segmentation"
 for p in convex_plane_decomposition convex_plane_decomposition_msgs \
          convex_plane_decomposition_ros grid_map_filters_rsl cgal5_catkin; do
-  ln -sfn "$EMC/$p" "$SRC/$p"
+  ln -sfn "../deps/elevation_mapping_cupy/plane_segmentation/$p" "$SRC/$p"
 done
 
 # ------------------------------------------------------------ CGAL 5.3 local

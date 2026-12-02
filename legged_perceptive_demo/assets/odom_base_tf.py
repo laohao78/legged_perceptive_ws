@@ -1,8 +1,15 @@
 #!/usr/bin/env python3
+"""Publish odom->base TF from the controller's own /odom estimate.
+
+legged_estimation already publishes /pose and /odom at 200 Hz; elevation_mapping
+consumes /pose.  Broadcasting TF from the same estimate keeps RViz, the
+elevation map and the controller in one consistent frame.  Do NOT publish /pose
+here: the controller owns that topic.
+"""
 import rospy
 import tf2_ros
 import geometry_msgs.msg as gm
-from gazebo_msgs.msg import ModelStates
+from nav_msgs.msg import Odometry
 
 
 def main():
@@ -10,25 +17,19 @@ def main():
     br = tf2_ros.TransformBroadcaster()
 
     def cb(msg):
-        if 'a1' not in msg.name:
-            return
-        i = msg.name.index('a1')
-        p = msg.pose[i].position
-        q = msg.pose[i].orientation
+        p = msg.pose.pose.position
+        q = msg.pose.pose.orientation
         t = gm.TransformStamped()
-        t.header.stamp = rospy.Time.now()
-        t.header.frame_id = 'odom'
+        t.header.stamp = msg.header.stamp
+        t.header.frame_id = msg.header.frame_id or 'odom'
         t.child_frame_id = 'base'
         t.transform.translation.x = p.x
         t.transform.translation.y = p.y
         t.transform.translation.z = p.z
-        t.transform.rotation.x = q.x
-        t.transform.rotation.y = q.y
-        t.transform.rotation.z = q.z
-        t.transform.rotation.w = q.w
+        t.transform.rotation = q
         br.sendTransform(t)
 
-    rospy.Subscriber('/gazebo/model_states', ModelStates, cb)
+    rospy.Subscriber('/odom', Odometry, cb)
     rospy.spin()
 
 

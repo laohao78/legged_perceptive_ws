@@ -40,6 +40,8 @@ APT_PKGS=(
   ros-noetic-realsense2-description
   ros-noetic-robot-body-filter
   ros-noetic-rqt-robot-steering
+  ros-noetic-image-transport
+  ros-noetic-camera-info-manager
 )
 if [ "${SKIP_APT:-0}" != 1 ]; then
   if [ "$(id -u)" = 0 ]; then
@@ -111,6 +113,18 @@ clone_pin elevation_mapping https://github.com/ANYbotics/elevation_mapping.git \
   f4b082c64a3e660980da53b33c7936a8f2a2ea22 "$SRC/elevation_mapping"
 clone_pin elevation_mapping_cupy https://github.com/leggedrobotics/elevation_mapping_cupy.git \
   00bbe01e3b6041f9f3eb86997637becd725a5291 "$DEPS/elevation_mapping_cupy"
+
+# Realtime perception: kindr (CMake/catkin dual), kindr_ros, message_logger,
+# and the ROS1 RealSense Gazebo plugin.
+clone_pin kindr https://github.com/ANYbotics/kindr.git \
+  2a169fed81b7b832559fb6100fac8c9c190d2b69 "$DEPS/kindr"
+ln -sfn ../deps/kindr "$SRC/kindr"
+clone_pin kindr_ros https://github.com/ANYbotics/kindr_ros.git \
+  7c0f4c10a92d0897cdcce09af79c3d25150801a8 "$SRC/kindr_ros"
+clone_pin message_logger https://github.com/ANYbotics/message_logger.git \
+  546eccd4dcfbff2ac95092d93c3ceff1ef78261f "$SRC/message_logger"
+clone_pin realsense_gazebo_plugin https://github.com/pal-robotics/realsense_gazebo_plugin.git \
+  49ab134fa517280bb8393e715173dc631ccc2557 "$SRC/realsense_gazebo_plugin"
 
 if [ ! -e "$SRC/cmake_clang_tools" ]; then
   log "cloning cmake_clang_tools"
@@ -193,6 +207,12 @@ open(p, 'w').write(s)
 PY
 fi
 
+PERC_XACRO="$SRC/legged_perceptive/legged_perceptive_description/urdf/robot.xacro"
+if [ -f "$PERC_XACRO" ] && ! grep -q 'rpy="0 0.35 0"' "$PERC_XACRO"; then
+  log "patching $PERC_XACRO (enable D435, pitch 0.35)"
+  cp "$HERE/patches/robot_perceptive.xacro" "$PERC_XACRO"
+fi
+
 MAP_PUB="$SRC/legged_perceptive/legged_perceptive_controllers/test/MapPublisher.cpp"
 if [ -f "$MAP_PUB" ] && ! grep -q "Terrain selection" "$MAP_PUB"; then
   log "patching MapPublisher.cpp (selectable terrain map)"
@@ -210,10 +230,10 @@ catkin build ocs2_legged_robot_ros ocs2_self_collision_visualization \
              ocs2_sphere_approximation -j"$JOBS"
 log "building legged_control"
 catkin build legged_controllers legged_gazebo legged_unitree_description -j"$JOBS"
-# elevation_mapping is intentionally NOT built: it requires kindr/kindr_ros and
-# this demo feeds a synthetic map from MapPublisher into the perception chain.
-# load_controller.launch still includes elevation_mapping.launch, but that node
-# is not needed (and its absence does not stop the other nodes).
+log "building realtime perception deps"
+catkin build kindr kindr_ros message_logger realsense_gazebo_plugin \
+             elevation_mapping -j"$JOBS"
+
 log "building perception stack"
 catkin build legged_perceptive_interface legged_perceptive_controllers \
              legged_perceptive_description -j"$JOBS"

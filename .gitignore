@@ -12,6 +12,9 @@ deps/
 # backup of pre-consolidation build dirs
 build_preconsolidate/
 
+# catkin per-package build state
+.catkin_tools/profiles/default/packages/
+
 # python
 __pycache__/
 *.pyc

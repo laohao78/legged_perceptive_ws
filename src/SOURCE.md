@@ -6,6 +6,10 @@
 
 `legged_perceptive_demo/build.sh` 会按下面的版本克隆并应用补丁。
 
+> **本地改动不会推送到上游。** 子仓库里的本地 commit 只是本地便利；权威形式是
+> `legged_perceptive_demo/patches/*.patch`（统一 diff），重新 clone 上游后可以重放。
+> 详见 `legged_perceptive_demo/patches/README.md`。
+
 ---
 
 ## 目录条目
@@ -50,18 +54,24 @@
 
 ---
 
-## 本地补丁
+## 本地改动（不会上传上游）
 
-上游仓库里已提交的本地改动也能在 `legged_perceptive_demo/patches/` 找到：
+这些改动**不推送到上游仓库**，以 diff 形式保存并由 `build.sh` 用 `git apply` 应用：
 
-- `MapPublisher.terrain.cpp` — 可选地形（flat/step/plum/stairs）
-- `robot_perceptive.xacro` — 启用 D435，挂载俯仰 0.35 rad
+| patch | base | 内容 |
+|---|---|---|
+| `legged_perceptive_demo/patches/legged_perceptive.patch` | `0d42e40` | MapPublisher 地形选择；启用 D435（俯仰 0.35） |
+| `legged_perceptive_demo/patches/legged_control.patch` | `848597c` | `mesh_path` → `package://` |
 
-另外 `build.sh` 会就地修改：
+子仓库里的本地 commit（`a222cb3`、`b214e9a`）只是本地便利；重新 clone 上游后，
+上面的 patch 可以完全重放这些改动。
 
-- `legged_control/.../robot.xacro`：`mesh_path` → `package://`
-- `cgal5_catkin/CMakeLists.txt`：CGAL URL → 本地 tarball
-- `/opt/ros/noetic/.../t265.stl`：补一个占位网格
+另外两个是**构建期**修改，不做成静态 patch：
+
+- `cgal5_catkin/CMakeLists.txt`：CGAL URL → `$DEPS/cgal_v5.3.tar.gz`（`build.sh` 改写）
+- `/opt/ros/noetic/.../t265.stl`：占位网格（`build.sh` 生成）
+
+详见 `legged_perceptive_demo/patches/README.md`。
 
 ---
 

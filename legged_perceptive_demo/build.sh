@@ -193,31 +193,20 @@ PY
   fi
 fi
 
-# ------------------------------------------------------- patches to packages
-XACRO="$SRC/legged_control/legged_examples/legged_unitree/legged_unitree_description/urdf/robot.xacro"
-if [ -f "$XACRO" ]; then
-  log "patching $XACRO (mesh_path -> package://)"
-  python3 - "$XACRO" <<'PY'
-import sys
-p = sys.argv[1]
-s = open(p).read()
-s = s.replace('value="$(find legged_unitree_description)/meshes/$(arg robot_type)"',
-              'value="package://legged_unitree_description/meshes/$(arg robot_type)"')
-open(p, 'w').write(s)
-PY
-fi
+# ------------------------------------------------------- local diffs (not pushed)
+# These changes are local-only; the authoritative artefact is patches/*.patch.
+apply_patch() {
+  local repo=$1 patch=$2
+  if git -C "$repo" apply --reverse --check "$patch" >/dev/null 2>&1; then
+    log "patch already applied: $(basename "$patch")"
+    return 0
+  fi
+  git -C "$repo" apply --whitespace=nowarn "$patch"
+  log "applied $(basename "$patch")"
+}
 
-PERC_XACRO="$SRC/legged_perceptive/legged_perceptive_description/urdf/robot.xacro"
-if [ -f "$PERC_XACRO" ] && ! grep -q 'rpy="0 0.35 0"' "$PERC_XACRO"; then
-  log "patching $PERC_XACRO (enable D435, pitch 0.35)"
-  cp "$HERE/patches/robot_perceptive.xacro" "$PERC_XACRO"
-fi
-
-MAP_PUB="$SRC/legged_perceptive/legged_perceptive_controllers/test/MapPublisher.cpp"
-if [ -f "$MAP_PUB" ] && ! grep -q "Terrain selection" "$MAP_PUB"; then
-  log "patching MapPublisher.cpp (selectable terrain map)"
-  cp "$HERE/patches/MapPublisher.terrain.cpp" "$MAP_PUB"
-fi
+apply_patch "$SRC/legged_perceptive" "$HERE/patches/legged_perceptive.patch"
+apply_patch "$SRC/legged_control" "$HERE/patches/legged_control.patch"
 
 # -------------------------------------------------------------- catkin build
 log "configuring catkin workspace"

@@ -1,0 +1,13 @@
+diff --git a/legged_examples/legged_unitree/legged_unitree_description/urdf/robot.xacro b/legged_examples/legged_unitree/legged_unitree_description/urdf/robot.xacro
+index 4e03ec3..248070a 100644
+--- a/legged_examples/legged_unitree/legged_unitree_description/urdf/robot.xacro
++++ b/legged_examples/legged_unitree/legged_unitree_description/urdf/robot.xacro
+@@ -12,7 +12,7 @@
+     <xacro:include filename="$(find legged_unitree_description)/urdf/$(arg robot_type)/const.xacro"/>
+ 
+ <!--    <xacro:property name="mesh_path" value="../meshes"/>-->
+-    <xacro:property name="mesh_path" value="$(find legged_unitree_description)/meshes/$(arg robot_type)"/>
++    <xacro:property name="mesh_path" value="package://legged_unitree_description/meshes/$(arg robot_type)"/>
+ 
+     <link name="base">
+         <visual>

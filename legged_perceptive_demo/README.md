@@ -22,7 +22,7 @@
 ├── legged_perceptive_demo/
 │   ├── build.sh  run_demo.sh  run_realtime.sh  walk.sh  stop_demo.sh
 │   ├── assets/       # flat/step/plum/stairs world + world.launch + rviz
-│   ├── patches/      # MapPublisher.terrain.cpp / robot_perceptive.xacro
+│   ├── patches/      # 本地改动 diff（legged_perceptive / legged_control）
 │   ├── docs/         # 截图
 │   ├── logs/
 │   ├── workspace -> ..

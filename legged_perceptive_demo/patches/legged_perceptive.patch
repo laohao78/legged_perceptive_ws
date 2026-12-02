@@ -1,0 +1,95 @@
+diff --git a/legged_perceptive_controllers/test/MapPublisher.cpp b/legged_perceptive_controllers/test/MapPublisher.cpp
+index b261a39..24b01e3 100644
+--- a/legged_perceptive_controllers/test/MapPublisher.cpp
++++ b/legged_perceptive_controllers/test/MapPublisher.cpp
+@@ -7,6 +7,10 @@
+ #include <tf2_ros/transform_listener.h>
+ #include <grid_map_ros/grid_map_ros.hpp>
+ 
++#include <string>
++#include <utility>
++#include <vector>
++
+ using namespace grid_map;
+ 
+ int main(int argc, char** argv) {
+@@ -18,21 +22,53 @@ int main(int argc, char** argv) {
+   tf2_ros::Buffer buffer;
+   tf2_ros::TransformListener transformListener(buffer);
+ 
++  // Terrain selection: flat | step | plum | stairs  (~terrain parameter)
++  std::string terrain = "plum";
++  nh.param<std::string>("terrain", terrain, "plum");
++
+   // Create grid map.
+   GridMap map({"elevation"});
+   map.setFrameId("odom");
+   map.setGeometry(Length(10.0, 10.0), 0.03);
+   map["elevation"].setConstant(0);
+ 
+-  grid_map::Polygon polygon;
+-  polygon.setFrameId(map.getFrameId());
+-  polygon.addVertex(Position(0.5, 0.3));
+-  polygon.addVertex(Position(0.6, 0.3));
+-  polygon.addVertex(Position(0.6, -0.3));
+-  polygon.addVertex(Position(0.5, -0.3));
++  const double kStepHeight = 0.10;
++  auto setRect = [&](double x0, double x1, double y0, double y1, double height) {
++    grid_map::Polygon polygon;
++    polygon.setFrameId(map.getFrameId());
++    polygon.addVertex(Position(x0, y1));
++    polygon.addVertex(Position(x1, y1));
++    polygon.addVertex(Position(x1, y0));
++    polygon.addVertex(Position(x0, y0));
++    for (grid_map::PolygonIterator iterator(map, polygon); !iterator.isPastEnd(); ++iterator) {
++      map.at("elevation", *iterator) = height;
++    }
++  };
+ 
+-  for (grid_map::PolygonIterator iterator(map, polygon); !iterator.isPastEnd(); ++iterator) {
+-    map.at("elevation", *iterator) = 0.16;
++  ROS_INFO_STREAM("terrain: " << terrain);
++  if (terrain == "flat") {
++    // ground only
++  } else if (terrain == "step") {
++    setRect(0.5, 1.1, -0.5, 0.5, kStepHeight);
++  } else if (terrain == "plum") {
++    // Plum-blossom pillars (梅花桩): 0.32 x 0.32 m, alternating left/right.
++    const double half = 0.16;
++    const std::vector<std::pair<double, double>> pillars = {
++        {0.55, 0.00}, {0.97, 0.12}, {1.39, -0.12}, {1.81, 0.12}, {2.23, -0.12}};
++    for (const auto& p : pillars) {
++      setRect(p.first - half, p.first + half, p.second - half, p.second + half, kStepHeight);
++    }
++  } else if (terrain == "stairs") {
++    // Author-style multi-level terrain: four 0.10 m tiers (0.8 m deep, 1.6 m
++    // wide) followed by a 1.3 x 2.0 m platform at 0.40 m.
++    for (int i = 0; i < 4; ++i) {
++      const double x0 = 0.5 + i * 0.8;
++      setRect(x0, x0 + 0.8, -0.8, 0.8, kStepHeight * (i + 1));
++    }
++    setRect(3.7, 5.0, -1.0, 1.0, 4.0 * kStepHeight);
++  } else {
++    ROS_WARN_STREAM("Unknown terrain '" << terrain << "', using flat. "
++                    "Available: flat, step, plum, stairs");
+   }
+ 
+   ros::Rate rate(3.0);
+diff --git a/legged_perceptive_description/urdf/robot.xacro b/legged_perceptive_description/urdf/robot.xacro
+index 95ead37..db16c92 100644
+--- a/legged_perceptive_description/urdf/robot.xacro
++++ b/legged_perceptive_description/urdf/robot.xacro
+@@ -10,9 +10,10 @@
+     <xacro:include filename="$(find legged_perceptive_description)/urdf/mid360.xacro"/>
+ 
+ 
+-    <!--    <xacro:sensor_d435 name="front_camera" topics_ns="front_camera" parent="base">-->
+-    <!--        <origin xyz="0.36 -0.0 0.01" rpy="3.141 0.38 0"/>-->
+-    <!--    </xacro:sensor_d435>-->
++    <xacro:sensor_d435 name="front_camera" topics_ns="front_camera" parent="base"
++                       sim="$(arg sim)">
++        <origin xyz="0.36 -0.0 0.02" rpy="0 0.35 0"/>
++    </xacro:sensor_d435>
+ 
+     <xacro:sensor_t265 name="tracking_camera" topics_ns="tracking_camera" parent="base">
+         <origin xyz="0.16 0 0.085" rpy="0 -1.04 0"/>

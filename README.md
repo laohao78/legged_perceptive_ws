@@ -34,7 +34,9 @@ catkin_ws/
 | `src/legged_control` | `robot.xacro` 的 `mesh_path` 改为 `package://`（RViz） |
 | `deps/elevation_mapping_cupy` | `cgal5_catkin` 使用本地 CGAL 5.3 tarball |
 
-补丁同时存放在 `legged_perceptive_demo/patches/`。
+这些本地改动**不会推送到上游**；权威形式是 `legged_perceptive_demo/patches/*.patch`
+（统一 diff，`build.sh` 用 `git apply` 重放）。详见
+[patches/README.md](legged_perceptive_demo/patches/README.md)。
 
 ## 使用
 

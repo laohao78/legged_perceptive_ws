@@ -1,0 +1,79 @@
+# vcstool manifest for the legged_perceptive workspace.
+#
+#   cd /root/gpufree-data/catkin_ws
+#   vcs import < sources.repos
+#
+# Versions are the upstream base commits. Local patches (MapPublisher terrain,
+# D435 xacro, cgal URL) are applied by legged_perceptive_demo/build.sh.
+# src/kindr -> ../deps/kindr is a symlink created by build.sh.
+
+repositories:
+  src/legged_perceptive:
+    type: git
+    url: https://github.com/qiayuanl/legged_perceptive.git
+    version: 0d42e40837add58293c7797fc8acd6c88a016604
+
+  src/legged_control:
+    type: git
+    url: https://github.com/qiayuanl/legged_control.git
+    version: 848597c7192c3c00ecef126ff535d00eecb179b2
+
+  src/ocs2:
+    type: git
+    url: https://github.com/leggedrobotics/ocs2.git
+    version: 164c26b46bed5d24cd03d90588db8980d03a4951
+
+  src/ocs2_robotic_assets:
+    type: git
+    url: https://github.com/leggedrobotics/ocs2_robotic_assets.git
+    version: b126d00d55f1e67905c3c1516995466df6873c5c
+
+  src/grid_map:
+    type: git
+    url: https://github.com/ANYbotics/grid_map.git
+    version: be3bbc9afbcebd6a5cadcb091211916a79d3dc14
+
+  src/elevation_mapping:
+    type: git
+    url: https://github.com/ANYbotics/elevation_mapping.git
+    version: f4b082c64a3e660980da53b33c7936a8f2a2ea22
+
+  src/kindr_ros:
+    type: git
+    url: https://github.com/ANYbotics/kindr_ros.git
+    version: 7c0f4c10a92d0897cdcce09af79c3d25150801a8
+
+  src/message_logger:
+    type: git
+    url: https://github.com/ANYbotics/message_logger.git
+    version: 546eccd4dcfbff2ac95092d93c3ceff1ef78261f
+
+  src/realsense_gazebo_plugin:
+    type: git
+    url: https://github.com/pal-robotics/realsense_gazebo_plugin.git
+    version: 49ab134fa517280bb8393e715173dc631ccc2557
+
+  deps/kindr:
+    type: git
+    url: https://github.com/ANYbotics/kindr.git
+    version: 2a169fed81b7b832559fb6100fac8c9c190d2b69
+
+  deps/cmake_clang_tools:
+    type: git
+    url: https://github.com/leggedrobotics/cmake_clang_tools.git
+    version: ba3bab0ec46a2da79c97e3613fc166c99f9c4ed1
+
+  deps/elevation_mapping_cupy:
+    type: git
+    url: https://github.com/leggedrobotics/elevation_mapping_cupy.git
+    version: 00bbe01e3b6041f9f3eb86997637becd725a5291
+
+  deps/hpp-fcl:
+    type: git
+    url: https://github.com/leggedrobotics/hpp-fcl.git
+    version: 8be41cba990eaef717bd4d2b4a7bb05c8ae66ccd
+
+  deps/pinocchio:
+    type: git
+    url: https://github.com/leggedrobotics/pinocchio.git
+    version: b86197e04265892c32966736000a01ee4862a060

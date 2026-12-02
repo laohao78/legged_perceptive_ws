@@ -20,6 +20,9 @@ catkin_ws/
 ```
 
 `src/` 下的第三方仓库各自保留 `.git`，顶层仓库用 **gitlink** 记录 commit。
+每个子目录的来源、固定版本和本地改动见 [src/SOURCE.md](src/SOURCE.md)；
+机器可读清单见 [sources.repos](sources.repos)（vcstool 格式）。
+
 `deps/` 被忽略：hpp-fcl、pinocchio、kindr、CGAL tarball、elevation_mapping_cupy
 都由 `legged_perceptive_demo/build.sh` 重新获取/编译。
 

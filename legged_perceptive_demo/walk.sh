@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Walk forward across the plum-blossom stones.
-# Usage: ./walk_plum.sh [speed_mps] [duration_s]
+# Walk forward over the selected terrain (step / plum / stairs / flat).
+# Usage: ./walk.sh [speed_mps] [duration_s]
 set -euo pipefail
 
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"

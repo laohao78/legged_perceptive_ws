@@ -29,7 +29,7 @@ catkin_ws/
 
 | 仓库 | 修改 |
 |---|---|
-| `src/legged_perceptive` | `test/MapPublisher.cpp` 改为梅花桩测试地图 |
+| `src/legged_perceptive` | `test/MapPublisher.cpp` 支持 `~terrain` 参数（flat/step/plum/stairs） |
 | `src/legged_control` | `robot.xacro` 的 `mesh_path` 改为 `package://`（RViz 显示） |
 | `deps/elevation_mapping_cupy` | `cgal5_catkin` 使用本地 CGAL 5.3 tarball |
 
@@ -40,7 +40,9 @@ catkin_ws/
 ```bash
 cd legged_perceptive_demo
 ./build.sh        # 依赖 + 编译（幂等）
-./run_demo.sh     # Gazebo + 感知 + 控制器 + RViz + rqt；Ctrl+C 停止
+./run_demo.sh     # 默认梅花桩；Ctrl+C 停止
+TERRAIN=stairs ./run_demo.sh   # 作者同款多级台阶
+# TERRAIN=flat|step|plum|stairs
 ./walk_plum.sh    # 自动走梅花桩
 ./stop_demo.sh    # 强制清理
 ```

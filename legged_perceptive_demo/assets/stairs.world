@@ -1,0 +1,41 @@
+<?xml version="1.0" ?>
+<sdf version="1.5">
+    <world name="default">
+        <physics type="ode">
+            <type>world</type>
+            <max_step_size>0.001</max_step_size>
+            <real_time_update_rate>1000</real_time_update_rate>
+            <iters>500</iters>
+        </physics>
+        <include><uri>model://sun</uri></include>
+        <include><uri>model://ground_plane</uri></include>
+
+        <!-- Matches MapPublisher terrain=stairs:
+             four 0.10 m tiers (0.5 m deep, 1.6 m wide) + 2.0x2.0 m top at 0.40 m -->
+        <model name="step_0"><static>true</static><pose>0.75 0 0.05 0 0 0</pose><link name="link">
+            <collision name="c"><geometry><box><size>0.5 1.6 0.10</size></box></geometry></collision>
+            <visual name="v"><geometry><box><size>0.5 1.6 0.10</size></box></geometry>
+                <material><script><name>Gazebo/Grey</name><uri>file://media/materials/scripts/gazebo.material</uri></script></material></visual>
+        </link></model>
+        <model name="step_1"><static>true</static><pose>1.25 0 0.10 0 0 0</pose><link name="link">
+            <collision name="c"><geometry><box><size>0.5 1.6 0.20</size></box></geometry></collision>
+            <visual name="v"><geometry><box><size>0.5 1.6 0.20</size></box></geometry>
+                <material><script><name>Gazebo/Grey</name><uri>file://media/materials/scripts/gazebo.material</uri></script></material></visual>
+        </link></model>
+        <model name="step_2"><static>true</static><pose>1.75 0 0.15 0 0 0</pose><link name="link">
+            <collision name="c"><geometry><box><size>0.5 1.6 0.30</size></box></geometry></collision>
+            <visual name="v"><geometry><box><size>0.5 1.6 0.30</size></box></geometry>
+                <material><script><name>Gazebo/Grey</name><uri>file://media/materials/scripts/gazebo.material</uri></script></material></visual>
+        </link></model>
+        <model name="step_3"><static>true</static><pose>2.25 0 0.20 0 0 0</pose><link name="link">
+            <collision name="c"><geometry><box><size>0.5 1.6 0.40</size></box></geometry></collision>
+            <visual name="v"><geometry><box><size>0.5 1.6 0.40</size></box></geometry>
+                <material><script><name>Gazebo/Grey</name><uri>file://media/materials/scripts/gazebo.material</uri></script></material></visual>
+        </link></model>
+        <model name="top_platform"><static>true</static><pose>3.5 0 0.20 0 0 0</pose><link name="link">
+            <collision name="c"><geometry><box><size>2.0 2.0 0.40</size></box></geometry></collision>
+            <visual name="v"><geometry><box><size>2.0 2.0 0.40</size></box></geometry>
+                <material><script><name>Gazebo/Grey</name><uri>file://media/materials/scripts/gazebo.material</uri></script></material></visual>
+        </link></model>
+    </world>
+</sdf>

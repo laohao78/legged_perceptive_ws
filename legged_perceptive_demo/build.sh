@@ -194,9 +194,9 @@ PY
 fi
 
 MAP_PUB="$SRC/legged_perceptive/legged_perceptive_controllers/test/MapPublisher.cpp"
-if [ -f "$MAP_PUB" ] && ! grep -q "Plum-blossom" "$MAP_PUB"; then
-  log "patching MapPublisher.cpp (plum-blossom map)"
-  cp "$HERE/patches/MapPublisher.plum.cpp" "$MAP_PUB"
+if [ -f "$MAP_PUB" ] && ! grep -q "Terrain selection" "$MAP_PUB"; then
+  log "patching MapPublisher.cpp (selectable terrain map)"
+  cp "$HERE/patches/MapPublisher.terrain.cpp" "$MAP_PUB"
 fi
 
 # -------------------------------------------------------------- catkin build

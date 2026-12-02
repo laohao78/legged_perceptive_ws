@@ -1,6 +1,6 @@
-# legged_perceptive 梅花桩复现
+# legged_perceptive 地形复现
 
-四个部分都收在 `/root/gpufree-data/catkin_ws/` 下：
+一套脚本，按 `TERRAIN` 参数选择地形（Gazebo 世界 + 合成高程图同步切换）。
 
 ```
 /root/gpufree-data/catkin_ws/
@@ -15,9 +15,9 @@
 ├── deps/                         # 源码依赖（hpp-fcl / pinocchio / CGAL / elevation_mapping_cupy）
 ├── legged_perceptive_demo/       # 本套脚本、场景、补丁、截图、日志
 │   ├── README.md
-│   ├── build.sh  run_demo.sh  walk_plum.sh  stop_demo.sh
-│   ├── assets/       # plum.launch / plum.world / odom_base_tf.py / rviz_perc.rviz
-│   ├── patches/      # MapPublisher.plum.cpp
+│   ├── build.sh  run_demo.sh  walk.sh  stop_demo.sh
+│   ├── assets/       # flat/step/plum/stairs .world + world.launch + rviz_perc.rviz
+│   ├── patches/      # MapPublisher.terrain.cpp
 │   ├── docs/         # 截图
 │   ├── logs/         # 运行日志
 │   ├── workspace -> ..
@@ -28,9 +28,28 @@
 
 - `legged_perceptive` 放在 `src/` 下，是标准 catkin 布局。
 - `deps` 保留在 workspace 根目录；只把需要的 catkin 包（cgal5、convex_plane_decomposition*、
-  grid_map_filters_rsl、cmake_clang_tools）符号链接进 `src/`，因为整个
-  `elevation_mapping_cupy`（含 CUDA/Python 包）不能直接构建。
+  grid_map_filters_rsl、cmake_clang_tools）符号链接进 `src/`。
 - 演示目录里的 `workspace` / `deps` 也是符号链接，脚本用 `readlink -f` 解析。
+
+---
+
+## 地形选择
+
+`TERRAIN=flat|step|plum|stairs`，默认 `plum`：
+
+| TERRAIN | 地形 | 说明 |
+|---|---|---|
+| `flat` | 平地 | 只验证站立/行走 |
+| `step` | 单级台阶 | 0.10 m 高平台（x 0.5–1.1, y ±0.5） |
+| `plum` | 梅花桩 | 5 个 0.32 m 方桩，交替左右，高 0.10 m |
+| `stairs` | **作者同款多级地形** | 4 级 0.10 m 台阶（每级 0.5 m 深、1.6 m 宽）+ 2×2 m 顶层平台（0.40 m） |
+
+`run_demo.sh` 同时把参数传给：
+
+- Gazebo：`assets/$TERRAIN.world`
+- 地图节点：`grid_map_publisher _terrain:=$TERRAIN`
+
+所以物理地形和感知高程图始终一致。
 
 ---
 
@@ -39,24 +58,31 @@
 ```bash
 cd /root/gpufree-data/catkin_ws/legged_perceptive_demo
 
-./build.sh        # 第一次；重复执行也安全
-./run_demo.sh     # 启动全部组件，Ctrl+C 停止
+./build.sh                # 第一次；重复执行也安全
 
-# 另开终端走桩
-./walk_plum.sh            # 0.12 m/s，24 s
-./walk_plum.sh 0.10 30    # 自定义速度/时长
+# 作者同款多级台阶
+TERRAIN=stairs ./run_demo.sh
+
+# 或其它地形
+./run_demo.sh             # 默认梅花桩
+TERRAIN=step ./run_demo.sh
+TERRAIN=flat ./run_demo.sh
+
+# 另开终端前进
+./walk.sh                 # 0.12 m/s，24 s
+./walk.sh 0.10 30         # 自定义速度/时长
 
 # 启动后自动走
-AUTO_WALK=1 ./run_demo.sh
+AUTO_WALK=1 TERRAIN=stairs ./run_demo.sh
 
-# 清理残留
+# 清理
 ./stop_demo.sh
 ```
 
 `run_demo.sh` 会：
 
-1. 启动 `assets/plum.world`（5 个 0.32×0.32×0.10 m 方桩）
-2. 启动 `grid_map_publisher` 合成高程图
+1. 启动 `assets/$TERRAIN.world`
+2. 启动 `grid_map_publisher _terrain:=$TERRAIN`（合成高程图）
 3. 启动 `odom→base` TF 转发
 4. 加载 `perceptive_controller`
 5. 通过 FIFO 给 C++ 步态节点喂 **`trot`**（必须，默认是 STANCE）
@@ -77,7 +103,7 @@ AUTO_WALK=1 ./run_demo.sh
 
 它按固定频率**持续发布**当前滑条值：
 
-- 与 `walk_plum.sh` 同时运行会互相覆盖；
+- 与 `walk.sh` 同时运行会互相覆盖；
 - `AUTO_WALK=1` 时脚本会跳过 rqt；
 - 显式关闭：`ENABLE_RQT_STEERING=0 ./run_demo.sh`。
 
@@ -86,9 +112,9 @@ AUTO_WALK=1 ./run_demo.sh
 ## 链路
 
 ```
-plum.world (Gazebo)
+assets/$TERRAIN.world (Gazebo)
       │
-grid_map_publisher（合成高程图，写死）
+grid_map_publisher _terrain:=$TERRAIN（合成高程图）
       │ /elevation_mapping/elevation_map_raw
       ▼
 convex_plane_decomposition_ros（实时）
@@ -100,9 +126,9 @@ perceptive_controller（OCS2 NMPC + WBC）
 RViz
 ```
 
-> **高程图不是 Gazebo 感知出来的**：`MapPublisher.cpp` 里手写了 5 个方桩；
-> 物理桩是按同样坐标手动放进 `plum.world` 的。真正实时计算的是平面分割、
-> 凸区域、落脚点、碰撞球和 MPC/WBC。
+> **高程图不是 Gazebo 感知出来的**：`MapPublisher.cpp` 按 `_terrain` 参数生成
+> 与 `.world` 对应的写死地形。真正实时计算的是平面分割、凸区域、落脚点、
+> 碰撞球和 MPC/WBC。要真实感知需给仿真加传感器插件并接 `elevation_mapping`。
 
 ---
 
@@ -111,11 +137,12 @@ RViz
 1. `legged_unitree_description/urdf/robot.xacro`
    `mesh_path` 改为 `package://...`，否则 RViz 打不开 DAE、机器人不显示。
 2. `legged_perceptive_controllers/test/MapPublisher.cpp`
-   改为梅花桩地图（`patches/MapPublisher.plum.cpp`）。
+   支持 `~terrain` 参数（`flat/step/plum/stairs`），补丁在
+   `patches/MapPublisher.terrain.cpp`。
 3. `elevation_mapping_cupy/.../cgal5_catkin/CMakeLists.txt`
-   CGAL 5.3 改为本地 tarball（GitHub codeload 直连基本不通）。
+   CGAL 5.3 改为本地 tarball。
 4. `/opt/ros/noetic/share/realsense2_description/meshes/t265.stl`
-   apt 包缺该网格，脚本生成同尺寸占位 STL（否则控制器初始化失败）。
+   apt 包缺该网格，脚本生成同尺寸占位 STL。
 
 ---
 
@@ -123,8 +150,8 @@ RViz
 
 | 仓库 | 版本 |
 |---|---|
-| legged_perceptive | master `0d42e40` |
-| legged_control | `848597c` |
+| legged_perceptive | master `0d42e40` + 本地地形补丁 |
+| legged_control | `848597c` + 本地 mesh 路径补丁 |
 | ocs2 | `164c26b` |
 | pinocchio (leggedrobotics) | `2.5.1` |
 | hpp-fcl (leggedrobotics) | `1.6.0` |
@@ -137,10 +164,9 @@ RViz
 ## 已知问题
 
 - **必须 `trot`**：`reference.info` 默认 STANCE，四脚不摆动。脚本已自动切换。
-- **0.16 m 台阶会触发 QP 不稳定**：`swingHeight=0.08` 且平地调参，台阶边缘
-  qpOASES 可能报 working-set 上限甚至崩溃；本场景用 0.10 m 桩，已验证稳定。
-- **高程图是合成的**：要真实感知需给仿真加深度相机/Livox 插件并接
-  `elevation_mapping`。
+- **高台阶会触发 QP 不稳定**：`swingHeight=0.08` 且平地调参；0.16 m 曾导致
+  qpOASES working-set 上限甚至崩溃。`stairs` 用 0.10 m 级高，已验证。
+- **高程图是合成的**：要真实感知需加深度相机/Livox 插件。
 - **RViz 分辨率变化可能退出**：重新 `./run_demo.sh` 即可。
 
 ---

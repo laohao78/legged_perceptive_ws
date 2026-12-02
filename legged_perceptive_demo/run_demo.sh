@@ -1,11 +1,13 @@
 #!/usr/bin/env bash
-# Launch Gazebo (plum-blossom stones) + elevation-map test source +
-# perceptive MPC/WBC controller + robot_state_publisher + RViz.
+# Launch Gazebo terrain + elevation-map test source + perceptive MPC/WBC
+# controller + robot_state_publisher + RViz + rqt_robot_steering.
 #
 # Usage:
-#   ./run_demo.sh                 # start everything, Ctrl+C stops all
-#   AUTO_WALK=1 ./run_demo.sh     # also walk across the pillars
-#   FORCE=1 ./run_demo.sh         # stop an old ROS stack first
+#   ./run_demo.sh                       # TERRAIN defaults to plum
+#   TERRAIN=stairs ./run_demo.sh        # author-style multi-level terrain
+#   TERRAIN=flat|step|plum|stairs ./run_demo.sh
+#   AUTO_WALK=1 TERRAIN=stairs ./run_demo.sh   # also walk forward
+#   FORCE=1 ./run_demo.sh               # stop an old ROS stack first
 #
 set -euo pipefail
 
@@ -15,7 +17,14 @@ WS="${WS:-$(readlink -f "$HERE/workspace" 2>/dev/null || true)}"
 ROBOT_TYPE="${ROBOT_TYPE:-a1}"
 DISPLAY="${DISPLAY:-:20}"
 LOG_DIR="${LOG_DIR:-$HERE/logs}"
+TERRAIN="${TERRAIN:-plum}"
+WORLD="$HERE/assets/$TERRAIN.world"
 mkdir -p "$LOG_DIR"
+if [ ! -f "$WORLD" ]; then
+  echo "[demo] unknown TERRAIN=$TERRAIN"
+  echo "[demo] available: $(ls "$HERE"/assets/*.world 2>/dev/null | xargs -n1 basename | sed 's/\.world$//' | tr '\n' ' ')"
+  exit 1
+fi
 
 [ -f /opt/ros/noetic/setup.bash ] || { echo "[demo] ROS Noetic not found"; exit 1; }
 [ -f "$WS/devel/setup.bash" ] || { echo "[demo] workspace not built: $WS/devel/setup.bash"; exit 1; }
@@ -48,14 +57,14 @@ cleanup() {
 }
 trap cleanup EXIT INT TERM
 
-echo "[demo] launching Gazebo world: $HERE/assets/plum.world"
-roslaunch "$HERE/assets/plum.launch" world_file:="$HERE/assets/plum.world" > "$LOG_DIR/gazebo.log" 2>&1 &
+echo "[demo] launching Gazebo terrain: $TERRAIN ($WORLD)"
+roslaunch "$HERE/assets/world.launch" world_file:="$WORLD" > "$LOG_DIR/gazebo.log" 2>&1 &
 PIDS+=($!)
 
-echo "[demo] waiting for robot + pillars"
+echo "[demo] waiting for robot + terrain"
 ready=0
 for _ in $(seq 1 60); do
-  if timeout 3 rostopic echo -n1 /gazebo/model_states 2>/dev/null | grep -q "plum_4"; then
+  if timeout 3 rostopic echo -n1 /gazebo/model_states 2>/dev/null | grep -q "a1"; then
     ready=1
     break
   fi
@@ -67,7 +76,7 @@ if [ "$ready" != 1 ]; then
 fi
 
 echo "[demo] starting map publisher, TF relay, controller stack"
-rosrun legged_perceptive_controllers grid_map_publisher > "$LOG_DIR/map.log" 2>&1 &
+rosrun legged_perceptive_controllers grid_map_publisher _terrain:="$TERRAIN" > "$LOG_DIR/map.log" 2>&1 &
 PIDS+=($!)
 python3 "$HERE/assets/odom_base_tf.py" > "$LOG_DIR/tf.log" 2>&1 &
 PIDS+=($!)
@@ -155,9 +164,9 @@ echo "[demo] active controllers:"
 rosservice call /controller_manager/list_controllers 2>/dev/null | grep -E "name:|state:" | head -8 || true
 
 if [ "${AUTO_WALK:-0}" = 1 ]; then
-  echo "[demo] AUTO_WALK=1: walking across pillars"
+  echo "[demo] AUTO_WALK=1: walking on terrain=$TERRAIN"
   sleep 2
-  "$HERE/walk_plum.sh"
+  "$HERE/walk.sh"
 fi
 
 echo "[demo] running. Ctrl+C to stop. Logs: $LOG_DIR"

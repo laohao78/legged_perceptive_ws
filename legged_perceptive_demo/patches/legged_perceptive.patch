@@ -47,10 +47,10 @@ index 349f841..c15aa39 100644
      </include>
 diff --git a/legged_perceptive_controllers/test/GlobalMapAccumulator.cpp b/legged_perceptive_controllers/test/GlobalMapAccumulator.cpp
 new file mode 100644
-index 0000000..5fe8956
+index 0000000..2b6c6d1
 --- /dev/null
 +++ b/legged_perceptive_controllers/test/GlobalMapAccumulator.cpp
-@@ -0,0 +1,57 @@
+@@ -0,0 +1,59 @@
 +//
 +// Accumulate the robot-centric elevation map into a fixed world map in odom.
 +// Used only for visualization (/global_elevation_map); the controller keeps
@@ -104,6 +104,8 @@ index 0000000..5fe8956
 +    GridMapRosConverter::toMessage(global, out);
 +    out.info.header.stamp = ros::Time::now();
 +    pub.publish(out);
++
++
 +    rate.sleep();
 +  }
 +  return 0;

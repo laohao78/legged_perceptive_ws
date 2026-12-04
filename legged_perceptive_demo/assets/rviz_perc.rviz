@@ -97,23 +97,31 @@ Visualization Manager:
       Color: 200; 200; 200
       Color Layer: elevation
       Color Transformer: IntensityLayer
-      ColorMap: gray
+      ColorMap: rainbow
       Enabled: true
       Grid Cell Decimation: 1
       Grid Line Thickness: 0.10000000149011612
       Height Layer: elevation
       Height Transformer: Layer
       History Length: 1
-      Invert ColorMap: true
-      Max Color: 255; 255; 255
+      Invert ColorMap: false
+      Max Color: 80; 80; 80
       Max Intensity: 0.5
-      Min Color: 238; 238; 236
+      Min Color: 230; 230; 230
       Min Intensity: 0
       Name: GlobalMap
       Show Grid Lines: false
       Topic: /global_elevation_map
       Unreliable: false
-      Use ColorMap: true
+      Use ColorMap: false
+      Value: true
+    - Class: rviz/Marker
+      Enabled: true
+      Marker Topic: /goal_marker
+      Name: GoalMarker
+      Namespaces:
+        {}
+      Queue Size: 100
       Value: true
     - Alpha: 0.8999999761581421
       Class: rviz/RobotModel

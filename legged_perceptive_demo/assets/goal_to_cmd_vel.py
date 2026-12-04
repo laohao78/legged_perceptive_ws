@@ -1,14 +1,12 @@
 #!/usr/bin/env python3
-"""Execute /move_base_simple/goal through the cmd_vel interface.
+"""Reactive /move_base_simple/goal -> cmd_vel controller.
+
+Rotate toward the goal, walk to it, then rotate in place to the requested yaw.
+A green sphere (/goal_marker) marks the goal and is removed on arrival.
 
 The OCS2 goal-pose reference has a local minimum for large yaw changes (a
--180 goal tends to stop around -90). This node converts a goal into cmd_vel:
-rotate toward the goal, walk, then rotate in place to the final yaw -- the
-interface the MPC/WBC tracks reliably (and which rqt_robot_steering also uses).
-
-It is meant to run alongside cmd_vel_relay: its non-zero commands go
-/cmd_vel -> cmd_vel_relay -> legged_target_trajectories_publisher, overriding
-the goal-pose trajectory.
+-180 goal tends to stop around -90), while cmd_vel yaw tracking is stable, so
+goals are executed through the cmd_vel interface (via cmd_vel_relay).
 """
 import math
 
@@ -17,6 +15,7 @@ import tf2_ros
 import tf2_geometry_msgs  # noqa: F401  (registers PoseStamped transforms)
 from geometry_msgs.msg import PoseStamped, Twist
 from nav_msgs.msg import Odometry
+from visualization_msgs.msg import Marker
 
 
 def normalize(a):
@@ -36,31 +35,47 @@ class GoalToCmdVel:
         self.buffer = tf2_ros.Buffer()
         self.listener = tf2_ros.TransformListener(self.buffer)
         self.pub = rospy.Publisher('/cmd_vel', Twist, queue_size=10)
+        self.marker_pub = rospy.Publisher('/goal_marker', Marker, queue_size=1, latch=True)
         self.goal = None
         self.state = None
 
-        # Linear speed is proportional to distance (0.5 * dist), clamped to
-        # [min_linear_speed, max_linear_speed]. It is NOT a fixed speed.
-        self.min_linear = rospy.get_param('~min_linear_speed', 0.06)
-        self.max_linear = rospy.get_param('~max_linear_speed', 0.2)
-        self.max_angular = rospy.get_param('~max_angular_speed', 1.0)
-        # Above this heading error, rotate in place first; below it, turn while
-        # walking. Large yaw changes (e.g. 180 deg) are more stable when done
-        # in place.
+        self.min_linear = rospy.get_param('~min_linear_speed', 0.1)
+        self.max_linear = rospy.get_param('~max_linear_speed', 0.3)
+        self.max_angular = rospy.get_param('~max_angular_speed', 1.5)
         self.rotate_threshold = rospy.get_param('~rotate_in_place_angle', 0.8)
 
         rospy.Subscriber('/move_base_simple/goal', PoseStamped, self.goal_cb)
         rospy.Subscriber('/odom', Odometry, self.odom_cb)
         rospy.Timer(rospy.Duration(0.05), self.loop)
 
+    def publish_marker(self, delete=False):
+        if self.goal is None and not delete:
+            return
+        mk = Marker()
+        mk.header.frame_id = 'odom'
+        mk.header.stamp = rospy.Time.now()
+        mk.ns = 'goal'
+        mk.id = 0
+        mk.type = Marker.SPHERE
+        mk.action = Marker.DELETE if delete else Marker.ADD
+        if not delete:
+            mk.pose.position.x = self.goal[0]
+            mk.pose.position.y = self.goal[1]
+            mk.pose.position.z = 0.25
+            mk.pose.orientation.w = 1.0
+            mk.scale.x = mk.scale.y = mk.scale.z = 0.15
+            mk.color.r, mk.color.g, mk.color.b, mk.color.a = 0.1, 0.8, 0.2, 0.85
+        self.marker_pub.publish(mk)
+
     def goal_cb(self, msg):
         try:
             pose = self.buffer.transform(msg, 'odom', rospy.Duration(0.2))
-        except Exception as ex:  # tf2_ros.LookupException etc.
+        except Exception as ex:
             rospy.logwarn('goal_to_cmd_vel: transform failed: %s', ex)
             return
         p = pose.pose.position
         self.goal = (p.x, p.y, yaw_of(pose.pose.orientation))
+        self.publish_marker()
         rospy.loginfo('goal_to_cmd_vel: goal (%.2f, %.2f, yaw %.2f)', p.x, p.y, self.goal[2])
 
     def odom_cb(self, msg):
@@ -77,18 +92,19 @@ class GoalToCmdVel:
         cmd = Twist()
 
         if dist > 0.15:
-            # Approach the goal while facing it.
+            # Face the goal. Above the threshold rotate in place first; below
+            # it turn while walking.
             heading_err = normalize(math.atan2(dy, dx) - yaw)
             cmd.angular.z = clamp(1.2 * heading_err, -self.max_angular, self.max_angular)
             if abs(heading_err) < self.rotate_threshold:
-                cmd.linear.x = clamp(0.5 * dist, self.min_linear, self.max_linear)
-            # else: rotate in place (large heading change)
+                cmd.linear.x = clamp(0.8 * dist, self.min_linear, self.max_linear)
         else:
             # At the goal: rotate in place to the requested yaw.
             yaw_err = normalize(gyaw - yaw)
             cmd.angular.z = clamp(1.0 * yaw_err, -self.max_angular, self.max_angular)
             if abs(yaw_err) < 0.05:
                 self.goal = None
+                self.publish_marker(delete=True)
                 self.pub.publish(Twist())  # one stop message
                 return
 

@@ -127,8 +127,9 @@ x=0.74 z=0.415   x=1.64 z=0.507   x=2.54 z=0.604   x=3.41 z=0.703
 
 - 原因：OCS2 的 goal-pose 参考在大角度 yaw 上有 90° 局部极小（-180 容易停在 -90），
   而 cmd_vel 的角速度跟踪是稳定的（实测原地可稳定转 180°）。
-- 线速度不是固定的：`linear.x = clamp(0.5 * distance, min, max)`。
-  默认 `0.06..0.20 m/s`，可用环境变量调：
+- 目标点会可视化为绿色球（`/goal_marker`），到达后自动删除。
+- 线速度不是固定的：`linear.x = clamp(0.8 * distance, min, max)`。
+  默认 `0.10..0.30 m/s`，可用环境变量调：
   `MAX_LINEAR_SPEED=0.15 MIN_LINEAR_SPEED=0.05 ./run_demo.sh`；
   `MAX_ANGULAR_SPEED`、`ROTATE_IN_PLACE_ANGLE` 同理。
 - 转弯策略：航向误差大于 `ROTATE_IN_PLACE_ANGLE`（默认 0.8 rad ≈46°）时先原地转，

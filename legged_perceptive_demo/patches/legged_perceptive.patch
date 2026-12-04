@@ -1,3 +1,113 @@
+diff --git a/legged_perceptive_controllers/CMakeLists.txt b/legged_perceptive_controllers/CMakeLists.txt
+index 15b6fc9..c9892b4 100644
+--- a/legged_perceptive_controllers/CMakeLists.txt
++++ b/legged_perceptive_controllers/CMakeLists.txt
+@@ -53,6 +53,12 @@ target_link_libraries(grid_map_publisher
+         ${catkin_LIBRARIES}
+         )
+ 
++add_executable(global_map_accumulator
++        test/GlobalMapAccumulator.cpp)
++target_link_libraries(global_map_accumulator
++        ${catkin_LIBRARIES}
++        )
++
+ #########################
+ ###   CLANG TOOLING   ###
+ #########################
+diff --git a/legged_perceptive_controllers/config/a1/task.info b/legged_perceptive_controllers/config/a1/task.info
+index 4054b76..877ea89 100644
+--- a/legged_perceptive_controllers/config/a1/task.info
++++ b/legged_perceptive_controllers/config/a1/task.info
+@@ -191,7 +191,7 @@ Q
+   (6,6)   1000.0   ; p_base_x
+   (7,7)   1000.0   ; p_base_y
+   (8,8)   1500.0   ; p_base_z
+-  (9,9)   100.0    ; theta_base_z
++  (9,9)   200.0    ; theta_base_z
+   (10,10) 300.0    ; theta_base_y
+   (11,11) 300.0    ; theta_base_x
+ 
+diff --git a/legged_perceptive_controllers/launch/load_controller.launch b/legged_perceptive_controllers/launch/load_controller.launch
+index 349f841..c15aa39 100644
+--- a/legged_perceptive_controllers/launch/load_controller.launch
++++ b/legged_perceptive_controllers/launch/load_controller.launch
+@@ -19,7 +19,11 @@
+           output="screen"/>
+ 
+     <node pkg="legged_controllers" type="legged_target_trajectories_publisher" name="legged_robot_target"
+-          output="screen"/>
++          output="screen">
++        <!-- rqt_robot_steering publishes zero /cmd_vel continuously and would
++             override goals; cmd_vel_relay forwards only real (non-zero) input. -->
++        <remap from="/cmd_vel" to="/cmd_vel_relay"/>
++    </node>
+ 
+     <include file="$(find legged_perceptive_controllers)/launch/elevation_mapping.launch">
+     </include>
+diff --git a/legged_perceptive_controllers/test/GlobalMapAccumulator.cpp b/legged_perceptive_controllers/test/GlobalMapAccumulator.cpp
+new file mode 100644
+index 0000000..5fe8956
+--- /dev/null
++++ b/legged_perceptive_controllers/test/GlobalMapAccumulator.cpp
+@@ -0,0 +1,57 @@
++//
++// Accumulate the robot-centric elevation map into a fixed world map in odom.
++// Used only for visualization (/global_elevation_map); the controller keeps
++// consuming the original local map.
++//
++#include <cmath>
++
++#include <grid_map_msgs/GridMap.h>
++#include <grid_map_ros/grid_map_ros.hpp>
++#include <ros/ros.h>
++
++using namespace grid_map;
++
++int main(int argc, char** argv) {
++  ros::init(argc, argv, "global_map_accumulator");
++  ros::NodeHandle nh("~");
++
++  double resolution = 0.05;
++  double length = 20.0;
++  nh.param("resolution", resolution, 0.05);
++  nh.param("length", length, 20.0);
++
++  GridMap global({"elevation"});
++  global.setFrameId("odom");
++  global.setGeometry(Length(length, length), resolution);
++  global["elevation"].setConstant(NAN);
++
++  ros::Publisher pub = nh.advertise<grid_map_msgs::GridMap>("/global_elevation_map", 1, true);
++
++  ros::Subscriber sub = nh.subscribe<grid_map_msgs::GridMap>(
++      "/elevation_mapping/elevation_map_raw", 1, [&](const grid_map_msgs::GridMap::ConstPtr& msg) {
++        GridMap local;
++        GridMapRosConverter::fromMessage(*msg, local);
++        if (!local.exists("elevation")) return;
++        for (GridMapIterator it(local); !it.isPastEnd(); ++it) {
++          const float h = local.at("elevation", *it);
++          if (!std::isfinite(h)) continue;
++          Position pos;
++          local.getPosition(*it, pos);
++          Index idx;
++          if (global.getIndex(pos, idx)) {
++            global.at("elevation", idx) = h;
++          }
++        }
++      });
++
++  ros::Rate rate(2.0);
++  while (ros::ok()) {
++    ros::spinOnce();
++    grid_map_msgs::GridMap out;
++    GridMapRosConverter::toMessage(global, out);
++    out.info.header.stamp = ros::Time::now();
++    pub.publish(out);
++    rate.sleep();
++  }
++  return 0;
++}
 diff --git a/legged_perceptive_controllers/test/MapPublisher.cpp b/legged_perceptive_controllers/test/MapPublisher.cpp
 index b261a39..24b01e3 100644
 --- a/legged_perceptive_controllers/test/MapPublisher.cpp
@@ -93,3 +203,92 @@ index 95ead37..db16c92 100644
  
      <xacro:sensor_t265 name="tracking_camera" topics_ns="tracking_camera" parent="base">
          <origin xyz="0.16 0 0.085" rpy="0 -1.04 0"/>
+diff --git a/legged_perceptive_interface/src/PerceptiveLeggedReferenceManager.cpp b/legged_perceptive_interface/src/PerceptiveLeggedReferenceManager.cpp
+index 3e00483..d6a1d64 100644
+--- a/legged_perceptive_interface/src/PerceptiveLeggedReferenceManager.cpp
++++ b/legged_perceptive_interface/src/PerceptiveLeggedReferenceManager.cpp
+@@ -1,6 +1,7 @@
+ //
+ // Created by qiayuan on 23-1-3.
+ //
++#include <cmath>
+ #include <utility>
+ 
+ #include <ocs2_centroidal_model/AccessHelperFunctions.h>
+@@ -27,36 +28,54 @@ void PerceptiveLeggedReferenceManager::modifyReferences(scalar_t initTime, scala
+ 
+   TargetTrajectories newTargetTrajectories;
+   int nodeNum = 11;
++  const scalar_t currentYaw = centroidal_model::getBasePose(initState, info_)(3);
+   for (size_t i = 0; i < nodeNum; ++i) {
+     scalar_t time = initTime + static_cast<double>(i) * timeHorizon / (nodeNum - 1);
+     vector_t state = targetTrajectories.getDesiredState(time);
+     vector_t input = targetTrajectories.getDesiredState(time);
+ 
++    // Keep the yaw reference on the same +/-pi branch as the current yaw;
++    // otherwise a goal at +/-180 gives the MPC a 2*pi jump and it oscillates.
++    const scalar_t yawRaw = centroidal_model::getBasePose(state, info_)(3);
++    centroidal_model::getBasePose(state, info_)(3) =
++        currentYaw + std::remainder(yawRaw - currentYaw, 2.0 * M_PI);
++
+     const auto& map = convexRegionSelectorPtr_->getPlanarTerrainPtr()->gridMap;
+     vector_t pos = centroidal_model::getBasePose(state, info_).head(3);
+ 
+-    // Base Orientation
+-    scalar_t step = 0.3;
+-    grid_map::Vector3 normalVector;
+-    normalVector(0) = (map.atPosition("smooth_planar", pos + grid_map::Position(-step, 0)) -
+-                       map.atPosition("smooth_planar", pos + grid_map::Position(step, 0))) /
+-                      (2 * step);
+-    normalVector(1) = (map.atPosition("smooth_planar", pos + grid_map::Position(0, -step)) -
+-                       map.atPosition("smooth_planar", pos + grid_map::Position(0, step))) /
+-                      (2 * step);
+-    normalVector(2) = 1;
+-    normalVector.normalize();
+-    matrix3_t R;
+-    scalar_t z = centroidal_model::getBasePose(state, info_)(3);
+-    R << cos(z), -sin(z), 0,  // clang-format off
+-             sin(z), cos(z), 0,
+-             0, 0, 1;  // clang-format on
+-    vector_t v = R.transpose() * normalVector;
+-    centroidal_model::getBasePose(state, info_)(4) = atan(v.x() / v.z());
+-
+-    // Base Z Position
+-    centroidal_model::getBasePose(state, info_)(2) =
+-        map.atPosition("smooth_planar", pos) + comHeight_ / cos(centroidal_model::getBasePose(state, info_)(4));
++    // Target positions can lie outside the robot-centric local map (e.g. a goal
++    // several metres ahead). atPosition() then returns NaN; writing that into
++    // the target state makes the MPC stop. Only project when the terrain sample
++    // is valid and keep the original target height otherwise.
++    const float terrainZ = map.atPosition("smooth_planar", pos);
++    if (std::isfinite(terrainZ)) {
++      // Base Orientation
++      scalar_t step = 0.3;
++      const float hxm = map.atPosition("smooth_planar", pos + grid_map::Position(-step, 0));
++      const float hxp = map.atPosition("smooth_planar", pos + grid_map::Position(step, 0));
++      const float hym = map.atPosition("smooth_planar", pos + grid_map::Position(0, -step));
++      const float hyp = map.atPosition("smooth_planar", pos + grid_map::Position(0, step));
++
++      scalar_t pitch = 0.0;
++      if (std::isfinite(hxm) && std::isfinite(hxp) && std::isfinite(hym) && std::isfinite(hyp)) {
++        grid_map::Vector3 normalVector;
++        normalVector(0) = (hxm - hxp) / (2 * step);
++        normalVector(1) = (hym - hyp) / (2 * step);
++        normalVector(2) = 1;
++        normalVector.normalize();
++        matrix3_t R;
++        scalar_t z = centroidal_model::getBasePose(state, info_)(3);
++        R << cos(z), -sin(z), 0,  // clang-format off
++                 sin(z), cos(z), 0,
++                 0, 0, 1;  // clang-format on
++        vector_t v = R.transpose() * normalVector;
++        pitch = std::atan2(v.x(), v.z());
++        centroidal_model::getBasePose(state, info_)(4) = pitch;
++      }
++
++      // Base Z Position
++      centroidal_model::getBasePose(state, info_)(2) = terrainZ + comHeight_ / std::cos(pitch);
++    }
+ 
+     newTargetTrajectories.timeTrajectory.push_back(time);
+     newTargetTrajectories.stateTrajectory.push_back(state);

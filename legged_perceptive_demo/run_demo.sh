@@ -90,7 +90,13 @@ else
 fi
 python3 "$HERE/assets/odom_base_tf.py" > "$LOG_DIR/tf.log" 2>&1 &
 PIDS+=($!)
+python3 "$HERE/assets/cmd_vel_relay.py" > "$LOG_DIR/cmd_vel_relay.log" 2>&1 &
+PIDS+=($!)
+python3 "$HERE/assets/goal_to_cmd_vel.py" > "$LOG_DIR/goal_to_cmd_vel.log" 2>&1 &
+PIDS+=($!)
 roslaunch legged_perceptive_controllers load_controller.launch > "$LOG_DIR/controller.log" 2>&1 &
+PIDS+=($!)
+rosrun legged_perceptive_controllers global_map_accumulator > "$LOG_DIR/global_map.log" 2>&1 &
 PIDS+=($!)
 
 # load_controller.launch starts an interactive gait node that spins on EOF.
@@ -142,8 +148,8 @@ fi
 echo "[demo] starting joint_state_controller"
 rosparam set /controllers/joint_state_controller/type joint_state_controller/JointStateController
 rosparam set /controllers/joint_state_controller/publish_rate 100
-rosrun controller_manager controller_manager load controllers/joint_state_controller >/dev/null 2>&1 || true
-rosrun controller_manager controller_manager start controllers/joint_state_controller >/dev/null 2>&1 || true
+timeout 15 rosrun controller_manager controller_manager load controllers/joint_state_controller >/dev/null 2>&1 || true
+timeout 15 rosrun controller_manager controller_manager start controllers/joint_state_controller >/dev/null 2>&1 || true
 
 # Start the robot description/TF and the controller before waiting for the
 # realtime map: elevation_mapping needs base->camera TF, and the controller
@@ -160,7 +166,7 @@ rosrun robot_state_publisher robot_state_publisher > "$LOG_DIR/rsp.log" 2>&1 &
 PIDS+=($!)
 
 echo "[demo] starting perceptive_controller"
-rosservice call /controller_manager/switch_controller "{start_controllers: ['controllers/perceptive_controller'], stop_controllers: [], strictness: 0, start_asap: false, timeout: 0.0}" >/dev/null 2>&1 || true
+timeout 15 rosservice call /controller_manager/switch_controller "{start_controllers: ['controllers/perceptive_controller'], stop_controllers: [], strictness: 0, start_asap: false, timeout: 0.0}" >/dev/null 2>&1 || true
 
 if [ "$PERCEPTION" = realtime ]; then
   echo "[demo] waiting for realtime elevation map / planar terrain"
@@ -181,7 +187,7 @@ PIDS+=($!)
 
 # Interactive steering sliders (publishes geometry_msgs/Twist on /cmd_vel).
 # It publishes continuously, so skip it for AUTO_WALK to avoid fighting it.
-if [ "${ENABLE_RQT_STEERING:-1}" = 1 ] && [ "${AUTO_WALK:-0}" != 1 ]; then
+if [ "${ENABLE_RQT_STEERING:-1}" = 1 ]; then
   if [ -x /opt/ros/noetic/lib/rqt_robot_steering/rqt_robot_steering ]; then
     echo "[demo] starting rqt_robot_steering (topic /cmd_vel)"
     DISPLAY="$DISPLAY" rosrun rqt_robot_steering rqt_robot_steering > "$LOG_DIR/rqt_steering.log" 2>&1 &

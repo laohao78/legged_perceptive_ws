@@ -16,8 +16,8 @@
 
 | 路径 | 上游 | 固定 commit | 本地改动 |
 |---|---|---|---|
-| `legged_perceptive/` | https://github.com/qiayuanl/legged_perceptive.git | `0d42e40` | `a222cb3`：MapPublisher 支持 `~terrain`；启用 D435（俯仰 0.35） |
-| `legged_control/` | https://github.com/qiayuanl/legged_control.git | `848597c` | `b214e9a`：`mesh_path` → `package://` |
+| `legged_perceptive/` | https://github.com/qiayuanl/legged_perceptive.git | `0d42e40` | 见 `patches/legged_perceptive.patch`（地形、D435、全局地图） |
+| `legged_control/` | https://github.com/qiayuanl/legged_control.git | `848597c` | 见 `patches/legged_control.patch`（mesh 路径、goal yaw） |
 | `ocs2/` | https://github.com/leggedrobotics/ocs2.git | `164c26b` | 无 |
 | `ocs2_robotic_assets/` | https://github.com/leggedrobotics/ocs2_robotic_assets.git | `b126d00` | 无 |
 | `grid_map/` | https://github.com/ANYbotics/grid_map.git | `be3bbc9` | 无 |
@@ -60,11 +60,10 @@
 
 | patch | base | 内容 |
 |---|---|---|
-| `legged_perceptive_demo/patches/legged_perceptive.patch` | `0d42e40` | MapPublisher 地形选择；启用 D435（俯仰 0.35） |
-| `legged_perceptive_demo/patches/legged_control.patch` | `848597c` | `mesh_path` → `package://` |
+| `legged_perceptive_demo/patches/legged_perceptive.patch` | `0d42e40` | MapPublisher 地形选择；启用 D435（俯仰 0.35）；全局高程图累积节点 |
+| `legged_perceptive_demo/patches/legged_control.patch` | `848597c` | `mesh_path` → `package://`；goal yaw 提取与最短路径修复 |
 
-子仓库里的本地 commit（`a222cb3`、`b214e9a`）只是本地便利；重新 clone 上游后，
-上面的 patch 可以完全重放这些改动。
+子仓库里的本地 commit 只是本地便利；重新 clone 上游后，上面的 patch 可以完全重放这些改动。
 
 另外两个是**构建期**修改，不做成静态 patch：
 

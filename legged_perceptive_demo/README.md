@@ -114,22 +114,37 @@ x=0.74 z=0.415   x=1.64 z=0.507   x=2.54 z=0.604   x=3.41 z=0.703
 
 ## 交互控制（rqt_robot_steering）
 
-默认随栈启动：
+默认随栈启动（`ENABLE_RQT_STEERING=0` 可关闭）：
 
 - Topic `/cmd_vel`，`linear.x` 前进/后退，`angular.z` 转向，`Stop` 停止。
-- 持续发布当前值，和 `walk.sh` 同时用会互相覆盖。
-- `AUTO_WALK=1` 时跳过；`ENABLE_RQT_STEERING=0` 可关闭。
+- 它持续发布滑条值（包括 0）。`cmd_vel_relay.py` 会过滤连续 0，只把真正的操作转发到
+  `/cmd_vel_relay`，所以**不会再把 goal 覆盖掉**。
+- `AUTO_WALK` 不再需要特意关闭 rqt。
+
+## 目标导航（/move_base_simple/goal）
+
+`goal_to_cmd_vel.py` 把 goal 转成 cmd_vel 执行：先朝向目标 → 前进 → 到点后原地转到目标 yaw。
+
+- 原因：OCS2 的 goal-pose 参考在大角度 yaw 上有 90° 局部极小（-180 容易停在 -90），
+  而 cmd_vel 的角速度跟踪是稳定的（实测原地可稳定转 180°）。
+- 支持 RViz 的 2D Nav Goal；`/cmd_vel` 仍然经过 `cmd_vel_relay`。
+- 发 goal 示例：`rostopic pub -1 /move_base_simple/goal ...`（frame `odom`）。
 
 ---
 
 ## 上游修改（build.sh 自动应用）
 
-1. `legged_unitree_description/urdf/robot.xacro`：`mesh_path` → `package://`
-   （否则 RViz 打不开 DAE）。
-2. `legged_perceptive_description/urdf/robot.xacro`：启用 D435，俯仰 0.35 rad。
-3. `legged_perceptive_controllers/test/MapPublisher.cpp`：支持 `~terrain`。
-4. `cgal5_catkin/CMakeLists.txt`：CGAL 5.3 使用本地 tarball。
-5. `/opt/ros/noetic/share/realsense2_description/meshes/t265.stl`：生成占位网格。
+1. `legged_control`：
+   - `legged_unitree_description/urdf/robot.xacro` 的 `mesh_path` → `package://`（RViz）。
+   - `TargetTrajectoriesPublisher`：goal yaw 用 atan2 提取、最短路径归一化、速度前馈。
+2. `legged_perceptive`：
+   - `robot.xacro` 启用 D435（俯仰 0.35 rad）。
+   - `MapPublisher.cpp` 支持 `~terrain`。
+   - `GlobalMapAccumulator.cpp`：累积全局高程图。
+   - `PerceptiveLeggedReferenceManager.cpp`：yaw 展开到当前分支、地图外目标不写 NaN。
+   - `load_controller.launch`：目标节点订阅 `/cmd_vel_relay`。
+3. `cgal5_catkin/CMakeLists.txt`：CGAL 5.3 使用本地 tarball。
+4. `/opt/ros/noetic/share/realsense2_description/meshes/t265.stl`：生成占位网格。
 
 ---
 

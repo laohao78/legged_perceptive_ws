@@ -1,3 +1,75 @@
+diff --git a/legged_controllers/include/legged_controllers/TargetTrajectoriesPublisher.h b/legged_controllers/include/legged_controllers/TargetTrajectoriesPublisher.h
+index 4eca391..66c563a 100644
+--- a/legged_controllers/include/legged_controllers/TargetTrajectoriesPublisher.h
++++ b/legged_controllers/include/legged_controllers/TargetTrajectoriesPublisher.h
+@@ -4,6 +4,8 @@
+ 
+ #pragma once
+ 
++#include <cmath>
++
+ #include <geometry_msgs/PoseStamped.h>
+ #include <geometry_msgs/Twist.h>
+ #include <ros/subscriber.h>
+@@ -54,9 +56,11 @@ class TargetTrajectoriesPublisher final {
+       cmdGoal[1] = pose.pose.position.y;
+       cmdGoal[2] = pose.pose.position.z;
+       Eigen::Quaternion<scalar_t> q(pose.pose.orientation.w, pose.pose.orientation.x, pose.pose.orientation.y, pose.pose.orientation.z);
+-      cmdGoal[3] = q.toRotationMatrix().eulerAngles(0, 1, 2).z();
+-      cmdGoal[4] = q.toRotationMatrix().eulerAngles(0, 1, 2).y();
+-      cmdGoal[5] = q.toRotationMatrix().eulerAngles(0, 1, 2).x();
++      // Eigen's eulerAngles() is NOT a reliable yaw: it flips around +/-pi.
++      const Eigen::Matrix<scalar_t, 3, 3> R = q.toRotationMatrix();
++      cmdGoal[3] = std::atan2(R(1, 0), R(0, 0));  // yaw
++      cmdGoal[4] = std::asin(-R(2, 0));           // pitch
++      cmdGoal[5] = std::atan2(R(2, 1), R(2, 2));  // roll
+ 
+       const auto trajectories = goalToTargetTrajectories_(cmdGoal, latestObservation_);
+       targetTrajectoriesPublisher_->publishTargetTrajectories(trajectories);
+diff --git a/legged_controllers/src/TargetTrajectoriesPublisher.cpp b/legged_controllers/src/TargetTrajectoriesPublisher.cpp
+index 7750817..c8b0ebd 100644
+--- a/legged_controllers/src/TargetTrajectoriesPublisher.cpp
++++ b/legged_controllers/src/TargetTrajectoriesPublisher.cpp
+@@ -4,6 +4,8 @@
+ 
+ #include "legged_controllers/TargetTrajectoriesPublisher.h"
+ 
++#include <angles/angles.h>
++#include <cmath>
+ #include <ocs2_core/Types.h>
+ #include <ocs2_core/misc/LoadData.h>
+ #include <ocs2_robotic_tools/common/RotationTransforms.h>
+@@ -50,7 +52,7 @@ TargetTrajectories targetPoseToTargetTrajectories(const vector_t& targetPose, co
+ 
+ TargetTrajectories goalToTargetTrajectories(const vector_t& goal, const SystemObservation& observation) {
+   const vector_t currentPose = observation.state.segment<6>(6);
+-  const vector_t targetPose = [&]() {
++  vector_t targetPose = [&]() {
+     vector_t target(6);
+     target(0) = goal(0);
+     target(1) = goal(1);
+@@ -60,8 +62,20 @@ TargetTrajectories goalToTargetTrajectories(const vector_t& goal, const SystemOb
+     target(5) = 0;
+     return target;
+   }();
++  // Take the shortest yaw path, otherwise a goal across +/-pi (e.g. 3.0 -> -3.0)
++  // commands a ~2*pi turn.
++  const scalar_t dyaw = angles::normalize_angle(targetPose(3) - currentPose(3));
++  targetPose(3) = currentPose(3) + dyaw;
+   const scalar_t targetReachingTime = observation.time + estimateTimeToTarget(targetPose - currentPose);
+-  return targetPoseToTargetTrajectories(targetPose, observation, targetReachingTime);
++  auto trajectories = targetPoseToTargetTrajectories(targetPose, observation, targetReachingTime);
++
++  // The original goal trajectory has zero velocity feedforward, so the MPC only
++  // has a far position cost and tends to stall in front of a step. Feed the
++  // average planar velocity toward the goal (cmd_vel trajectories already do
++  // this for their linear part).
++  const scalar_t dt = std::max<scalar_t>(targetReachingTime - observation.time, 1e-3);
++  trajectories.stateTrajectory[0].head(2) = (targetPose.head(2) - currentPose.head(2)) / dt;
++  return trajectories;
+ }
+ 
+ TargetTrajectories cmdVelToTargetTrajectories(const vector_t& cmdVel, const SystemObservation& observation) {
 diff --git a/legged_examples/legged_unitree/legged_unitree_description/urdf/robot.xacro b/legged_examples/legged_unitree/legged_unitree_description/urdf/robot.xacro
 index 4e03ec3..248070a 100644
 --- a/legged_examples/legged_unitree/legged_unitree_description/urdf/robot.xacro

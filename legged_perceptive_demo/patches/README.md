@@ -6,8 +6,8 @@
 
 | 文件 | 仓库 | base commit | 内容 |
 |---|---|---|---|
-| `legged_perceptive.patch` | `src/legged_perceptive` | `0d42e40` | `MapPublisher` 地形选择；启用 D435（俯仰 0.35） |
-| `legged_control.patch` | `src/legged_control` | `848597c` | `mesh_path` → `package://`（RViz 显示） |
+| `legged_perceptive.patch` | `src/legged_perceptive` | `0d42e40` | `MapPublisher` 地形选择；启用 D435（俯仰 0.35）；全局高程图累积节点 |
+| `legged_control.patch` | `src/legged_control` | `848597c` | `mesh_path` → `package://`；goal 的 yaw 提取与最短路径修复 |
 
 另外两个修改是**构建期**的，不适合做成静态 patch：
 

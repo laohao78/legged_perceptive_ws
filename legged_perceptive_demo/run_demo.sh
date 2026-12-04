@@ -59,7 +59,9 @@ cleanup() {
   echo "[demo] stopping..."
   for pid in "${PIDS[@]:-}"; do kill "$pid" 2>/dev/null || true; done
   rm -f "$LOG_DIR/gait.fifo" 2>/dev/null || true
-  "$HERE/stop_demo.sh" || true
+  # Deliberately do NOT call the global stop_demo.sh here: if an older
+  # run_demo exits late, a global pkill would kill a newer demo's master.
+  # Use ./stop_demo.sh manually if anything lingers.
 }
 trap cleanup EXIT INT TERM
 

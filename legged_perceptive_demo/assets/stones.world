@@ -1,0 +1,622 @@
+<?xml version="1.0" ?>
+<sdf version="1.5">
+    <world name="default">
+        <physics type="ode">
+            <max_step_size>0.001</max_step_size>
+            <real_time_update_rate>1000</real_time_update_rate>
+        </physics>
+        <include><uri>model://sun</uri></include>
+        <include><uri>model://ground_plane</uri></include>
+
+        <model name="platform">
+            <static>true</static>
+            <pose>4.0 0 0.075</pose>
+            <link name="link">
+                <collision name="c"><geometry><box><size>8.0 3.6 0.15</size></box></geometry></collision>
+                <visual name="v"><geometry><box><size>8.0 3.6 0.15</size></box></geometry>
+                    <material><script><name>Gazebo/Red</name><uri>file://media/materials/scripts/gazebo.material</uri></script></material>
+                </visual>
+            </link>
+        </model>
+        <model name="start_block">
+            <static>true</static>
+            <pose>0.0 0 0.125</pose>
+            <link name="link">
+                <collision name="c"><geometry><box><size>1.2 1.6 0.25</size></box></geometry></collision>
+                <visual name="v"><geometry><box><size>1.2 1.6 0.25</size></box></geometry>
+                    <material><script><name>Gazebo/Red</name><uri>file://media/materials/scripts/gazebo.material</uri></script></material>
+                </visual>
+            </link>
+        </model>
+        <model name="right_block">
+            <static>true</static>
+            <pose>7.5 0 0.175</pose>
+            <link name="link">
+                <collision name="c"><geometry><box><size>1.0 1.8 0.35</size></box></geometry></collision>
+                <visual name="v"><geometry><box><size>1.0 1.8 0.35</size></box></geometry>
+                    <material><script><name>Gazebo/Red</name><uri>file://media/materials/scripts/gazebo.material</uri></script></material>
+                </visual>
+            </link>
+        </model>
+        <model name="stone_0">
+            <static>true</static>
+            <pose>0.78 0.195 0.200 0 0 0</pose>
+            <link name="link">
+                <collision name="c"><geometry><cylinder><radius>0.13</radius><length>0.1</length></cylinder></geometry></collision>
+                <visual name="v"><geometry><cylinder><radius>0.13</radius><length>0.1</length></cylinder></geometry>
+                    <material><script><name>Gazebo/Yellow</name><uri>file://media/materials/scripts/gazebo.material</uri></script></material>
+                </visual>
+            </link>
+        </model>
+        <model name="stone_1">
+            <static>true</static>
+            <pose>1.181 0.293 0.200 0 0 0</pose>
+            <link name="link">
+                <collision name="c"><geometry><cylinder><radius>0.127</radius><length>0.1</length></cylinder></geometry></collision>
+                <visual name="v"><geometry><cylinder><radius>0.127</radius><length>0.1</length></cylinder></geometry>
+                    <material><script><name>Gazebo/Yellow</name><uri>file://media/materials/scripts/gazebo.material</uri></script></material>
+                </visual>
+            </link>
+        </model>
+        <model name="stone_2">
+            <static>true</static>
+            <pose>1.579 0.335 0.200 0 0 0</pose>
+            <link name="link">
+                <collision name="c"><geometry><cylinder><radius>0.128</radius><length>0.1</length></cylinder></geometry></collision>
+                <visual name="v"><geometry><cylinder><radius>0.128</radius><length>0.1</length></cylinder></geometry>
+                    <material><script><name>Gazebo/Yellow</name><uri>file://media/materials/scripts/gazebo.material</uri></script></material>
+                </visual>
+            </link>
+        </model>
+        <model name="stone_3">
+            <static>true</static>
+            <pose>1.964 0.324 0.200 0 0 0</pose>
+            <link name="link">
+                <collision name="c"><geometry><cylinder><radius>0.144</radius><length>0.1</length></cylinder></geometry></collision>
+                <visual name="v"><geometry><cylinder><radius>0.144</radius><length>0.1</length></cylinder></geometry>
+                    <material><script><name>Gazebo/Yellow</name><uri>file://media/materials/scripts/gazebo.material</uri></script></material>
+                </visual>
+            </link>
+        </model>
+        <model name="stone_4">
+            <static>true</static>
+            <pose>2.36 0.271 0.200 0 0 0</pose>
+            <link name="link">
+                <collision name="c"><geometry><cylinder><radius>0.126</radius><length>0.1</length></cylinder></geometry></collision>
+                <visual name="v"><geometry><cylinder><radius>0.126</radius><length>0.1</length></cylinder></geometry>
+                    <material><script><name>Gazebo/Yellow</name><uri>file://media/materials/scripts/gazebo.material</uri></script></material>
+                </visual>
+            </link>
+        </model>
+        <model name="stone_5">
+            <static>true</static>
+            <pose>2.745 0.146 0.200 0 0 0</pose>
+            <link name="link">
+                <collision name="c"><geometry><cylinder><radius>0.134</radius><length>0.1</length></cylinder></geometry></collision>
+                <visual name="v"><geometry><cylinder><radius>0.134</radius><length>0.1</length></cylinder></geometry>
+                    <material><script><name>Gazebo/Yellow</name><uri>file://media/materials/scripts/gazebo.material</uri></script></material>
+                </visual>
+            </link>
+        </model>
+        <model name="stone_6">
+            <static>true</static>
+            <pose>3.149 0.079 0.200 0 0 0</pose>
+            <link name="link">
+                <collision name="c"><geometry><cylinder><radius>0.136</radius><length>0.1</length></cylinder></geometry></collision>
+                <visual name="v"><geometry><cylinder><radius>0.136</radius><length>0.1</length></cylinder></geometry>
+                    <material><script><name>Gazebo/Yellow</name><uri>file://media/materials/scripts/gazebo.material</uri></script></material>
+                </visual>
+            </link>
+        </model>
+        <model name="stone_7">
+            <static>true</static>
+            <pose>3.531 0.042 0.200 0 0 0</pose>
+            <link name="link">
+                <collision name="c"><geometry><cylinder><radius>0.145</radius><length>0.1</length></cylinder></geometry></collision>
+                <visual name="v"><geometry><cylinder><radius>0.145</radius><length>0.1</length></cylinder></geometry>
+                    <material><script><name>Gazebo/Yellow</name><uri>file://media/materials/scripts/gazebo.material</uri></script></material>
+                </visual>
+            </link>
+        </model>
+        <model name="stone_8">
+            <static>true</static>
+            <pose>3.934 0.093 0.200 0 0 0</pose>
+            <link name="link">
+                <collision name="c"><geometry><cylinder><radius>0.134</radius><length>0.1</length></cylinder></geometry></collision>
+                <visual name="v"><geometry><cylinder><radius>0.134</radius><length>0.1</length></cylinder></geometry>
+                    <material><script><name>Gazebo/Yellow</name><uri>file://media/materials/scripts/gazebo.material</uri></script></material>
+                </visual>
+            </link>
+        </model>
+        <model name="stone_9">
+            <static>true</static>
+            <pose>4.324 0.188 0.200 0 0 0</pose>
+            <link name="link">
+                <collision name="c"><geometry><cylinder><radius>0.141</radius><length>0.1</length></cylinder></geometry></collision>
+                <visual name="v"><geometry><cylinder><radius>0.141</radius><length>0.1</length></cylinder></geometry>
+                    <material><script><name>Gazebo/Yellow</name><uri>file://media/materials/scripts/gazebo.material</uri></script></material>
+                </visual>
+            </link>
+        </model>
+        <model name="stone_10">
+            <static>true</static>
+            <pose>4.716 0.297 0.200 0 0 0</pose>
+            <link name="link">
+                <collision name="c"><geometry><cylinder><radius>0.129</radius><length>0.1</length></cylinder></geometry></collision>
+                <visual name="v"><geometry><cylinder><radius>0.129</radius><length>0.1</length></cylinder></geometry>
+                    <material><script><name>Gazebo/Yellow</name><uri>file://media/materials/scripts/gazebo.material</uri></script></material>
+                </visual>
+            </link>
+        </model>
+        <model name="stone_11">
+            <static>true</static>
+            <pose>5.102 0.342 0.200 0 0 0</pose>
+            <link name="link">
+                <collision name="c"><geometry><cylinder><radius>0.126</radius><length>0.1</length></cylinder></geometry></collision>
+                <visual name="v"><geometry><cylinder><radius>0.126</radius><length>0.1</length></cylinder></geometry>
+                    <material><script><name>Gazebo/Yellow</name><uri>file://media/materials/scripts/gazebo.material</uri></script></material>
+                </visual>
+            </link>
+        </model>
+        <model name="stone_12">
+            <static>true</static>
+            <pose>5.505 0.35 0.200 0 0 0</pose>
+            <link name="link">
+                <collision name="c"><geometry><cylinder><radius>0.134</radius><length>0.1</length></cylinder></geometry></collision>
+                <visual name="v"><geometry><cylinder><radius>0.134</radius><length>0.1</length></cylinder></geometry>
+                    <material><script><name>Gazebo/Yellow</name><uri>file://media/materials/scripts/gazebo.material</uri></script></material>
+                </visual>
+            </link>
+        </model>
+        <model name="stone_13">
+            <static>true</static>
+            <pose>5.908 0.267 0.200 0 0 0</pose>
+            <link name="link">
+                <collision name="c"><geometry><cylinder><radius>0.15</radius><length>0.1</length></cylinder></geometry></collision>
+                <visual name="v"><geometry><cylinder><radius>0.15</radius><length>0.1</length></cylinder></geometry>
+                    <material><script><name>Gazebo/Yellow</name><uri>file://media/materials/scripts/gazebo.material</uri></script></material>
+                </visual>
+            </link>
+        </model>
+        <model name="stone_14">
+            <static>true</static>
+            <pose>6.314 0.152 0.200 0 0 0</pose>
+            <link name="link">
+                <collision name="c"><geometry><cylinder><radius>0.146</radius><length>0.1</length></cylinder></geometry></collision>
+                <visual name="v"><geometry><cylinder><radius>0.146</radius><length>0.1</length></cylinder></geometry>
+                    <material><script><name>Gazebo/Yellow</name><uri>file://media/materials/scripts/gazebo.material</uri></script></material>
+                </visual>
+            </link>
+        </model>
+        <model name="stone_15">
+            <static>true</static>
+            <pose>6.78 0.07 0.225 0 0 0</pose>
+            <link name="link">
+                <collision name="c"><geometry><cylinder><radius>0.16</radius><length>0.15</length></cylinder></geometry></collision>
+                <visual name="v"><geometry><cylinder><radius>0.16</radius><length>0.15</length></cylinder></geometry>
+                    <material><script><name>Gazebo/Yellow</name><uri>file://media/materials/scripts/gazebo.material</uri></script></material>
+                </visual>
+            </link>
+        </model>
+        <model name="stone_16">
+            <static>true</static>
+            <pose>0.78 -0.195 0.200 0 0 0</pose>
+            <link name="link">
+                <collision name="c"><geometry><cylinder><radius>0.127</radius><length>0.1</length></cylinder></geometry></collision>
+                <visual name="v"><geometry><cylinder><radius>0.127</radius><length>0.1</length></cylinder></geometry>
+                    <material><script><name>Gazebo/Blue</name><uri>file://media/materials/scripts/gazebo.material</uri></script></material>
+                </visual>
+            </link>
+        </model>
+        <model name="stone_17">
+            <static>true</static>
+            <pose>1.181 -0.103 0.200 0 0 0</pose>
+            <link name="link">
+                <collision name="c"><geometry><cylinder><radius>0.126</radius><length>0.1</length></cylinder></geometry></collision>
+                <visual name="v"><geometry><cylinder><radius>0.126</radius><length>0.1</length></cylinder></geometry>
+                    <material><script><name>Gazebo/Blue</name><uri>file://media/materials/scripts/gazebo.material</uri></script></material>
+                </visual>
+            </link>
+        </model>
+        <model name="stone_18">
+            <static>true</static>
+            <pose>1.579 -0.055 0.200 0 0 0</pose>
+            <link name="link">
+                <collision name="c"><geometry><cylinder><radius>0.15</radius><length>0.1</length></cylinder></geometry></collision>
+                <visual name="v"><geometry><cylinder><radius>0.15</radius><length>0.1</length></cylinder></geometry>
+                    <material><script><name>Gazebo/Blue</name><uri>file://media/materials/scripts/gazebo.material</uri></script></material>
+                </visual>
+            </link>
+        </model>
+        <model name="stone_19">
+            <static>true</static>
+            <pose>1.964 -0.055 0.200 0 0 0</pose>
+            <link name="link">
+                <collision name="c"><geometry><cylinder><radius>0.142</radius><length>0.1</length></cylinder></geometry></collision>
+                <visual name="v"><geometry><cylinder><radius>0.142</radius><length>0.1</length></cylinder></geometry>
+                    <material><script><name>Gazebo/Blue</name><uri>file://media/materials/scripts/gazebo.material</uri></script></material>
+                </visual>
+            </link>
+        </model>
+        <model name="stone_20">
+            <static>true</static>
+            <pose>2.36 -0.133 0.200 0 0 0</pose>
+            <link name="link">
+                <collision name="c"><geometry><cylinder><radius>0.134</radius><length>0.1</length></cylinder></geometry></collision>
+                <visual name="v"><geometry><cylinder><radius>0.134</radius><length>0.1</length></cylinder></geometry>
+                    <material><script><name>Gazebo/Blue</name><uri>file://media/materials/scripts/gazebo.material</uri></script></material>
+                </visual>
+            </link>
+        </model>
+        <model name="stone_21">
+            <static>true</static>
+            <pose>2.745 -0.233 0.200 0 0 0</pose>
+            <link name="link">
+                <collision name="c"><geometry><cylinder><radius>0.13</radius><length>0.1</length></cylinder></geometry></collision>
+                <visual name="v"><geometry><cylinder><radius>0.13</radius><length>0.1</length></cylinder></geometry>
+                    <material><script><name>Gazebo/Blue</name><uri>file://media/materials/scripts/gazebo.material</uri></script></material>
+                </visual>
+            </link>
+        </model>
+        <model name="stone_22">
+            <static>true</static>
+            <pose>3.149 -0.324 0.200 0 0 0</pose>
+            <link name="link">
+                <collision name="c"><geometry><cylinder><radius>0.127</radius><length>0.1</length></cylinder></geometry></collision>
+                <visual name="v"><geometry><cylinder><radius>0.127</radius><length>0.1</length></cylinder></geometry>
+                    <material><script><name>Gazebo/Blue</name><uri>file://media/materials/scripts/gazebo.material</uri></script></material>
+                </visual>
+            </link>
+        </model>
+        <model name="stone_23">
+            <static>true</static>
+            <pose>3.531 -0.352 0.200 0 0 0</pose>
+            <link name="link">
+                <collision name="c"><geometry><cylinder><radius>0.134</radius><length>0.1</length></cylinder></geometry></collision>
+                <visual name="v"><geometry><cylinder><radius>0.134</radius><length>0.1</length></cylinder></geometry>
+                    <material><script><name>Gazebo/Blue</name><uri>file://media/materials/scripts/gazebo.material</uri></script></material>
+                </visual>
+            </link>
+        </model>
+        <model name="stone_24">
+            <static>true</static>
+            <pose>3.934 -0.296 0.200 0 0 0</pose>
+            <link name="link">
+                <collision name="c"><geometry><cylinder><radius>0.146</radius><length>0.1</length></cylinder></geometry></collision>
+                <visual name="v"><geometry><cylinder><radius>0.146</radius><length>0.1</length></cylinder></geometry>
+                    <material><script><name>Gazebo/Blue</name><uri>file://media/materials/scripts/gazebo.material</uri></script></material>
+                </visual>
+            </link>
+        </model>
+        <model name="stone_25">
+            <static>true</static>
+            <pose>4.324 -0.203 0.200 0 0 0</pose>
+            <link name="link">
+                <collision name="c"><geometry><cylinder><radius>0.147</radius><length>0.1</length></cylinder></geometry></collision>
+                <visual name="v"><geometry><cylinder><radius>0.147</radius><length>0.1</length></cylinder></geometry>
+                    <material><script><name>Gazebo/Blue</name><uri>file://media/materials/scripts/gazebo.material</uri></script></material>
+                </visual>
+            </link>
+        </model>
+        <model name="stone_26">
+            <static>true</static>
+            <pose>4.716 -0.12 0.200 0 0 0</pose>
+            <link name="link">
+                <collision name="c"><geometry><cylinder><radius>0.148</radius><length>0.1</length></cylinder></geometry></collision>
+                <visual name="v"><geometry><cylinder><radius>0.148</radius><length>0.1</length></cylinder></geometry>
+                    <material><script><name>Gazebo/Blue</name><uri>file://media/materials/scripts/gazebo.material</uri></script></material>
+                </visual>
+            </link>
+        </model>
+        <model name="stone_27">
+            <static>true</static>
+            <pose>5.102 -0.052 0.200 0 0 0</pose>
+            <link name="link">
+                <collision name="c"><geometry><cylinder><radius>0.148</radius><length>0.1</length></cylinder></geometry></collision>
+                <visual name="v"><geometry><cylinder><radius>0.148</radius><length>0.1</length></cylinder></geometry>
+                    <material><script><name>Gazebo/Blue</name><uri>file://media/materials/scripts/gazebo.material</uri></script></material>
+                </visual>
+            </link>
+        </model>
+        <model name="stone_28">
+            <static>true</static>
+            <pose>5.505 -0.056 0.200 0 0 0</pose>
+            <link name="link">
+                <collision name="c"><geometry><cylinder><radius>0.143</radius><length>0.1</length></cylinder></geometry></collision>
+                <visual name="v"><geometry><cylinder><radius>0.143</radius><length>0.1</length></cylinder></geometry>
+                    <material><script><name>Gazebo/Blue</name><uri>file://media/materials/scripts/gazebo.material</uri></script></material>
+                </visual>
+            </link>
+        </model>
+        <model name="stone_29">
+            <static>true</static>
+            <pose>5.908 -0.118 0.200 0 0 0</pose>
+            <link name="link">
+                <collision name="c"><geometry><cylinder><radius>0.139</radius><length>0.1</length></cylinder></geometry></collision>
+                <visual name="v"><geometry><cylinder><radius>0.139</radius><length>0.1</length></cylinder></geometry>
+                    <material><script><name>Gazebo/Blue</name><uri>file://media/materials/scripts/gazebo.material</uri></script></material>
+                </visual>
+            </link>
+        </model>
+        <model name="stone_30">
+            <static>true</static>
+            <pose>6.314 -0.23 0.200 0 0 0</pose>
+            <link name="link">
+                <collision name="c"><geometry><cylinder><radius>0.155</radius><length>0.1</length></cylinder></geometry></collision>
+                <visual name="v"><geometry><cylinder><radius>0.155</radius><length>0.1</length></cylinder></geometry>
+                    <material><script><name>Gazebo/Blue</name><uri>file://media/materials/scripts/gazebo.material</uri></script></material>
+                </visual>
+            </link>
+        </model>
+        <model name="stone_31">
+            <static>true</static>
+            <pose>6.78 -0.33 0.225 0 0 0</pose>
+            <link name="link">
+                <collision name="c"><geometry><cylinder><radius>0.16</radius><length>0.15</length></cylinder></geometry></collision>
+                <visual name="v"><geometry><cylinder><radius>0.16</radius><length>0.15</length></cylinder></geometry>
+                    <material><script><name>Gazebo/Blue</name><uri>file://media/materials/scripts/gazebo.material</uri></script></material>
+                </visual>
+            </link>
+        </model>
+        <model name="stone_32">
+            <static>true</static>
+            <pose>3.562 -1.029 0.183 0 0 0</pose>
+            <link name="link">
+                <collision name="c"><geometry><cylinder><radius>0.108</radius><length>0.066</length></cylinder></geometry></collision>
+                <visual name="v"><geometry><cylinder><radius>0.108</radius><length>0.066</length></cylinder></geometry>
+                    <material><script><name>Gazebo/Grey</name><uri>file://media/materials/scripts/gazebo.material</uri></script></material>
+                </visual>
+            </link>
+        </model>
+        <model name="stone_33">
+            <static>true</static>
+            <pose>5.264 -1.149 0.200 0 0 0</pose>
+            <link name="link">
+                <collision name="c"><geometry><cylinder><radius>0.117</radius><length>0.099</length></cylinder></geometry></collision>
+                <visual name="v"><geometry><cylinder><radius>0.117</radius><length>0.099</length></cylinder></geometry>
+                    <material><script><name>Gazebo/Grey</name><uri>file://media/materials/scripts/gazebo.material</uri></script></material>
+                </visual>
+            </link>
+        </model>
+        <model name="stone_34">
+            <static>true</static>
+            <pose>5.836 -1.3 0.207 0 0 0</pose>
+            <link name="link">
+                <collision name="c"><geometry><cylinder><radius>0.131</radius><length>0.115</length></cylinder></geometry></collision>
+                <visual name="v"><geometry><cylinder><radius>0.131</radius><length>0.115</length></cylinder></geometry>
+                    <material><script><name>Gazebo/Grey</name><uri>file://media/materials/scripts/gazebo.material</uri></script></material>
+                </visual>
+            </link>
+        </model>
+        <model name="stone_35">
+            <static>true</static>
+            <pose>5.903 0.99 0.194 0 0 0</pose>
+            <link name="link">
+                <collision name="c"><geometry><cylinder><radius>0.16</radius><length>0.088</length></cylinder></geometry></collision>
+                <visual name="v"><geometry><cylinder><radius>0.16</radius><length>0.088</length></cylinder></geometry>
+                    <material><script><name>Gazebo/Grey</name><uri>file://media/materials/scripts/gazebo.material</uri></script></material>
+                </visual>
+            </link>
+        </model>
+        <model name="stone_36">
+            <static>true</static>
+            <pose>1.838 -1.004 0.192 0 0 0</pose>
+            <link name="link">
+                <collision name="c"><geometry><cylinder><radius>0.116</radius><length>0.083</length></cylinder></geometry></collision>
+                <visual name="v"><geometry><cylinder><radius>0.116</radius><length>0.083</length></cylinder></geometry>
+                    <material><script><name>Gazebo/Grey</name><uri>file://media/materials/scripts/gazebo.material</uri></script></material>
+                </visual>
+            </link>
+        </model>
+        <model name="stone_37">
+            <static>true</static>
+            <pose>1.3 1.239 0.223 0 0 0</pose>
+            <link name="link">
+                <collision name="c"><geometry><cylinder><radius>0.155</radius><length>0.147</length></cylinder></geometry></collision>
+                <visual name="v"><geometry><cylinder><radius>0.155</radius><length>0.147</length></cylinder></geometry>
+                    <material><script><name>Gazebo/Grey</name><uri>file://media/materials/scripts/gazebo.material</uri></script></material>
+                </visual>
+            </link>
+        </model>
+        <model name="stone_38">
+            <static>true</static>
+            <pose>4.52 -1.357 0.191 0 0 0</pose>
+            <link name="link">
+                <collision name="c"><geometry><cylinder><radius>0.105</radius><length>0.081</length></cylinder></geometry></collision>
+                <visual name="v"><geometry><cylinder><radius>0.105</radius><length>0.081</length></cylinder></geometry>
+                    <material><script><name>Gazebo/Grey</name><uri>file://media/materials/scripts/gazebo.material</uri></script></material>
+                </visual>
+            </link>
+        </model>
+        <model name="stone_39">
+            <static>true</static>
+            <pose>1.901 -0.496 0.180 0 0 0</pose>
+            <link name="link">
+                <collision name="c"><geometry><cylinder><radius>0.104</radius><length>0.06</length></cylinder></geometry></collision>
+                <visual name="v"><geometry><cylinder><radius>0.104</radius><length>0.06</length></cylinder></geometry>
+                    <material><script><name>Gazebo/Grey</name><uri>file://media/materials/scripts/gazebo.material</uri></script></material>
+                </visual>
+            </link>
+        </model>
+        <model name="stone_40">
+            <static>true</static>
+            <pose>1.567 -0.488 0.221 0 0 0</pose>
+            <link name="link">
+                <collision name="c"><geometry><cylinder><radius>0.119</radius><length>0.143</length></cylinder></geometry></collision>
+                <visual name="v"><geometry><cylinder><radius>0.119</radius><length>0.143</length></cylinder></geometry>
+                    <material><script><name>Gazebo/Grey</name><uri>file://media/materials/scripts/gazebo.material</uri></script></material>
+                </visual>
+            </link>
+        </model>
+        <model name="stone_41">
+            <static>true</static>
+            <pose>1.896 -1.478 0.206 0 0 0</pose>
+            <link name="link">
+                <collision name="c"><geometry><cylinder><radius>0.167</radius><length>0.113</length></cylinder></geometry></collision>
+                <visual name="v"><geometry><cylinder><radius>0.167</radius><length>0.113</length></cylinder></geometry>
+                    <material><script><name>Gazebo/Grey</name><uri>file://media/materials/scripts/gazebo.material</uri></script></material>
+                </visual>
+            </link>
+        </model>
+        <model name="stone_42">
+            <static>true</static>
+            <pose>6.431 1.126 0.193 0 0 0</pose>
+            <link name="link">
+                <collision name="c"><geometry><cylinder><radius>0.149</radius><length>0.086</length></cylinder></geometry></collision>
+                <visual name="v"><geometry><cylinder><radius>0.149</radius><length>0.086</length></cylinder></geometry>
+                    <material><script><name>Gazebo/Grey</name><uri>file://media/materials/scripts/gazebo.material</uri></script></material>
+                </visual>
+            </link>
+        </model>
+        <model name="stone_43">
+            <static>true</static>
+            <pose>3.035 -1.032 0.206 0 0 0</pose>
+            <link name="link">
+                <collision name="c"><geometry><cylinder><radius>0.154</radius><length>0.113</length></cylinder></geometry></collision>
+                <visual name="v"><geometry><cylinder><radius>0.154</radius><length>0.113</length></cylinder></geometry>
+                    <material><script><name>Gazebo/Grey</name><uri>file://media/materials/scripts/gazebo.material</uri></script></material>
+                </visual>
+            </link>
+        </model>
+        <model name="stone_44">
+            <static>true</static>
+            <pose>5.324 -0.528 0.220 0 0 0</pose>
+            <link name="link">
+                <collision name="c"><geometry><cylinder><radius>0.116</radius><length>0.141</length></cylinder></geometry></collision>
+                <visual name="v"><geometry><cylinder><radius>0.116</radius><length>0.141</length></cylinder></geometry>
+                    <material><script><name>Gazebo/Grey</name><uri>file://media/materials/scripts/gazebo.material</uri></script></material>
+                </visual>
+            </link>
+        </model>
+        <model name="stone_45">
+            <static>true</static>
+            <pose>1.161 -1.463 0.193 0 0 0</pose>
+            <link name="link">
+                <collision name="c"><geometry><cylinder><radius>0.12</radius><length>0.086</length></cylinder></geometry></collision>
+                <visual name="v"><geometry><cylinder><radius>0.12</radius><length>0.086</length></cylinder></geometry>
+                    <material><script><name>Gazebo/Grey</name><uri>file://media/materials/scripts/gazebo.material</uri></script></material>
+                </visual>
+            </link>
+        </model>
+        <model name="stone_46">
+            <static>true</static>
+            <pose>4.843 1.415 0.227 0 0 0</pose>
+            <link name="link">
+                <collision name="c"><geometry><cylinder><radius>0.131</radius><length>0.154</length></cylinder></geometry></collision>
+                <visual name="v"><geometry><cylinder><radius>0.131</radius><length>0.154</length></cylinder></geometry>
+                    <material><script><name>Gazebo/Grey</name><uri>file://media/materials/scripts/gazebo.material</uri></script></material>
+                </visual>
+            </link>
+        </model>
+        <model name="stone_47">
+            <static>true</static>
+            <pose>2.259 -0.94 0.211 0 0 0</pose>
+            <link name="link">
+                <collision name="c"><geometry><cylinder><radius>0.114</radius><length>0.122</length></cylinder></geometry></collision>
+                <visual name="v"><geometry><cylinder><radius>0.114</radius><length>0.122</length></cylinder></geometry>
+                    <material><script><name>Gazebo/Grey</name><uri>file://media/materials/scripts/gazebo.material</uri></script></material>
+                </visual>
+            </link>
+        </model>
+        <model name="stone_48">
+            <static>true</static>
+            <pose>5.342 0.775 0.189 0 0 0</pose>
+            <link name="link">
+                <collision name="c"><geometry><cylinder><radius>0.133</radius><length>0.078</length></cylinder></geometry></collision>
+                <visual name="v"><geometry><cylinder><radius>0.133</radius><length>0.078</length></cylinder></geometry>
+                    <material><script><name>Gazebo/Grey</name><uri>file://media/materials/scripts/gazebo.material</uri></script></material>
+                </visual>
+            </link>
+        </model>
+        <model name="stone_49">
+            <static>true</static>
+            <pose>4.255 -0.746 0.186 0 0 0</pose>
+            <link name="link">
+                <collision name="c"><geometry><cylinder><radius>0.129</radius><length>0.073</length></cylinder></geometry></collision>
+                <visual name="v"><geometry><cylinder><radius>0.129</radius><length>0.073</length></cylinder></geometry>
+                    <material><script><name>Gazebo/Grey</name><uri>file://media/materials/scripts/gazebo.material</uri></script></material>
+                </visual>
+            </link>
+        </model>
+        <model name="stone_50">
+            <static>true</static>
+            <pose>3.628 0.698 0.197 0 0 0</pose>
+            <link name="link">
+                <collision name="c"><geometry><cylinder><radius>0.139</radius><length>0.093</length></cylinder></geometry></collision>
+                <visual name="v"><geometry><cylinder><radius>0.139</radius><length>0.093</length></cylinder></geometry>
+                    <material><script><name>Gazebo/Grey</name><uri>file://media/materials/scripts/gazebo.material</uri></script></material>
+                </visual>
+            </link>
+        </model>
+        <model name="stone_51">
+            <static>true</static>
+            <pose>6.225 0.618 0.227 0 0 0</pose>
+            <link name="link">
+                <collision name="c"><geometry><cylinder><radius>0.161</radius><length>0.154</length></cylinder></geometry></collision>
+                <visual name="v"><geometry><cylinder><radius>0.161</radius><length>0.154</length></cylinder></geometry>
+                    <material><script><name>Gazebo/Grey</name><uri>file://media/materials/scripts/gazebo.material</uri></script></material>
+                </visual>
+            </link>
+        </model>
+        <model name="stone_52">
+            <static>true</static>
+            <pose>2.336 -1.323 0.219 0 0 0</pose>
+            <link name="link">
+                <collision name="c"><geometry><cylinder><radius>0.147</radius><length>0.138</length></cylinder></geometry></collision>
+                <visual name="v"><geometry><cylinder><radius>0.147</radius><length>0.138</length></cylinder></geometry>
+                    <material><script><name>Gazebo/Grey</name><uri>file://media/materials/scripts/gazebo.material</uri></script></material>
+                </visual>
+            </link>
+        </model>
+        <model name="stone_53">
+            <static>true</static>
+            <pose>1.794 1.187 0.191 0 0 0</pose>
+            <link name="link">
+                <collision name="c"><geometry><cylinder><radius>0.168</radius><length>0.082</length></cylinder></geometry></collision>
+                <visual name="v"><geometry><cylinder><radius>0.168</radius><length>0.082</length></cylinder></geometry>
+                    <material><script><name>Gazebo/Grey</name><uri>file://media/materials/scripts/gazebo.material</uri></script></material>
+                </visual>
+            </link>
+        </model>
+        <model name="stone_54">
+            <static>true</static>
+            <pose>4.887 -1.273 0.214 0 0 0</pose>
+            <link name="link">
+                <collision name="c"><geometry><cylinder><radius>0.104</radius><length>0.129</length></cylinder></geometry></collision>
+                <visual name="v"><geometry><cylinder><radius>0.104</radius><length>0.129</length></cylinder></geometry>
+                    <material><script><name>Gazebo/Grey</name><uri>file://media/materials/scripts/gazebo.material</uri></script></material>
+                </visual>
+            </link>
+        </model>
+        <model name="stone_55">
+            <static>true</static>
+            <pose>6.143 -0.72 0.206 0 0 0</pose>
+            <link name="link">
+                <collision name="c"><geometry><cylinder><radius>0.109</radius><length>0.113</length></cylinder></geometry></collision>
+                <visual name="v"><geometry><cylinder><radius>0.109</radius><length>0.113</length></cylinder></geometry>
+                    <material><script><name>Gazebo/Grey</name><uri>file://media/materials/scripts/gazebo.material</uri></script></material>
+                </visual>
+            </link>
+        </model>
+        <model name="stone_56">
+            <static>true</static>
+            <pose>1.101 -0.774 0.216 0 0 0</pose>
+            <link name="link">
+                <collision name="c"><geometry><cylinder><radius>0.101</radius><length>0.133</length></cylinder></geometry></collision>
+                <visual name="v"><geometry><cylinder><radius>0.101</radius><length>0.133</length></cylinder></geometry>
+                    <material><script><name>Gazebo/Grey</name><uri>file://media/materials/scripts/gazebo.material</uri></script></material>
+                </visual>
+            </link>
+        </model>
+        <model name="stone_57">
+            <static>true</static>
+            <pose>4.722 -0.676 0.195 0 0 0</pose>
+            <link name="link">
+                <collision name="c"><geometry><cylinder><radius>0.117</radius><length>0.089</length></cylinder></geometry></collision>
+                <visual name="v"><geometry><cylinder><radius>0.117</radius><length>0.089</length></cylinder></geometry>
+                    <material><script><name>Gazebo/Grey</name><uri>file://media/materials/scripts/gazebo.material</uri></script></material>
+                </visual>
+            </link>
+        </model>
+    </world>
+</sdf>

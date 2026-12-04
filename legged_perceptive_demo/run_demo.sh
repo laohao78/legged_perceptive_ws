@@ -31,6 +31,11 @@ if [ ! -f "$WORLD" ]; then
   echo "[demo] available: $(ls "$HERE"/assets/*.world 2>/dev/null | xargs -n1 basename | sed 's/\.world$//' | tr '\n' ' ')"
   exit 1
 fi
+SPAWN_Z="${SPAWN_Z:-}"
+if [ -z "$SPAWN_Z" ]; then
+  # stones start on a 0.25 m block; spawn with leg clearance.
+  if [ "$TERRAIN" = stones ]; then SPAWN_Z=0.7; else SPAWN_Z=0.4; fi
+fi
 
 [ -f /opt/ros/noetic/setup.bash ] || { echo "[demo] ROS Noetic not found"; exit 1; }
 [ -f "$WS/devel/setup.bash" ] || { echo "[demo] workspace not built: $WS/devel/setup.bash"; exit 1; }
@@ -66,7 +71,7 @@ cleanup() {
 trap cleanup EXIT INT TERM
 
 echo "[demo] launching Gazebo terrain: $TERRAIN ($WORLD)"
-roslaunch "$HERE/assets/world.launch" world_file:="$WORLD" > "$LOG_DIR/gazebo.log" 2>&1 &
+roslaunch "$HERE/assets/world.launch" world_file:="$WORLD" spawn_z:="$SPAWN_Z" > "$LOG_DIR/gazebo.log" 2>&1 &
 PIDS+=($!)
 
 echo "[demo] waiting for robot + terrain"
@@ -85,7 +90,8 @@ fi
 
 echo "[demo] starting perception ($PERCEPTION), TF relay, controller stack"
 if [ "$PERCEPTION" = synthetic ]; then
-  rosrun legged_perceptive_controllers grid_map_publisher _terrain:="$TERRAIN" > "$LOG_DIR/map.log" 2>&1 &
+  rosrun legged_perceptive_controllers grid_map_publisher _terrain:="$TERRAIN" \
+    _layout_file:="$HERE/assets/stones.csv" > "$LOG_DIR/map.log" 2>&1 &
   PIDS+=($!)
 else
   echo "[demo] realtime: D435 point cloud -> elevation_mapping -> convex decomposition"

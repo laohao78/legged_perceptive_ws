@@ -38,6 +38,17 @@ class GoalToCmdVel:
         self.pub = rospy.Publisher('/cmd_vel', Twist, queue_size=10)
         self.goal = None
         self.state = None
+
+        # Linear speed is proportional to distance (0.5 * dist), clamped to
+        # [min_linear_speed, max_linear_speed]. It is NOT a fixed speed.
+        self.min_linear = rospy.get_param('~min_linear_speed', 0.06)
+        self.max_linear = rospy.get_param('~max_linear_speed', 0.2)
+        self.max_angular = rospy.get_param('~max_angular_speed', 1.0)
+        # Above this heading error, rotate in place first; below it, turn while
+        # walking. Large yaw changes (e.g. 180 deg) are more stable when done
+        # in place.
+        self.rotate_threshold = rospy.get_param('~rotate_in_place_angle', 0.8)
+
         rospy.Subscriber('/move_base_simple/goal', PoseStamped, self.goal_cb)
         rospy.Subscriber('/odom', Odometry, self.odom_cb)
         rospy.Timer(rospy.Duration(0.05), self.loop)
@@ -68,14 +79,14 @@ class GoalToCmdVel:
         if dist > 0.15:
             # Approach the goal while facing it.
             heading_err = normalize(math.atan2(dy, dx) - yaw)
-            cmd.angular.z = clamp(1.2 * heading_err, -1.0, 1.0)
-            if abs(heading_err) < 0.6:
-                cmd.linear.x = clamp(0.5 * dist, 0.05, 0.15)
-            # else: rotate in place
+            cmd.angular.z = clamp(1.2 * heading_err, -self.max_angular, self.max_angular)
+            if abs(heading_err) < self.rotate_threshold:
+                cmd.linear.x = clamp(0.5 * dist, self.min_linear, self.max_linear)
+            # else: rotate in place (large heading change)
         else:
             # At the goal: rotate in place to the requested yaw.
             yaw_err = normalize(gyaw - yaw)
-            cmd.angular.z = clamp(1.0 * yaw_err, -0.8, 0.8)
+            cmd.angular.z = clamp(1.0 * yaw_err, -self.max_angular, self.max_angular)
             if abs(yaw_err) < 0.05:
                 self.goal = None
                 self.pub.publish(Twist())  # one stop message

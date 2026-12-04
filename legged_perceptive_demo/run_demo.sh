@@ -92,7 +92,12 @@ python3 "$HERE/assets/odom_base_tf.py" > "$LOG_DIR/tf.log" 2>&1 &
 PIDS+=($!)
 python3 "$HERE/assets/cmd_vel_relay.py" > "$LOG_DIR/cmd_vel_relay.log" 2>&1 &
 PIDS+=($!)
-python3 "$HERE/assets/goal_to_cmd_vel.py" > "$LOG_DIR/goal_to_cmd_vel.log" 2>&1 &
+python3 "$HERE/assets/goal_to_cmd_vel.py" \
+  _min_linear_speed:=${MIN_LINEAR_SPEED:-0.06} \
+  _max_linear_speed:=${MAX_LINEAR_SPEED:-0.2} \
+  _max_angular_speed:=${MAX_ANGULAR_SPEED:-1.0} \
+  _rotate_in_place_angle:=${ROTATE_IN_PLACE_ANGLE:-0.8} \
+  > "$LOG_DIR/goal_to_cmd_vel.log" 2>&1 &
 PIDS+=($!)
 roslaunch legged_perceptive_controllers load_controller.launch > "$LOG_DIR/controller.log" 2>&1 &
 PIDS+=($!)
